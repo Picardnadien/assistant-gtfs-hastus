@@ -1,6 +1,6 @@
 # The GTFS Missing Link
 
-**Version 14.3** — voir les [notes de version](CHANGELOG.md).
+**Version 14.4.1** — voir les [notes de version](CHANGELOG.md).
 
 ## Explorateur réseau · Prototype
 

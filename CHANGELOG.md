@@ -1,5 +1,12 @@
 # Notes de version
 
+## 14.4.1 — 2026-11-14
+
+- Diagnostic HTML : menu latéral, filtres, revue, sauvegarde et exports. Sommaire replié et guide unifié.
+- Titres bilingues en DM Sans embarquée, présentation du rapport et autosave vert lumineux. Enregistrement simplifié.
+- Stops aux alentours compacts même en plein écran ; identifiants sans chevauchement et détails au survol ou au clic.
+- Régénérer les rapports HTML. v14.3 archivée à son dernier état publié.
+
 ## 14.3 — 2026-11-13
 
 - Correctif du 14 novembre : bouton « Full screen map » des rapports HTML réparé pour les cartes SVG, au clic et au clavier. Régénérer les rapports téléchargés pour intégrer ce correctif.
