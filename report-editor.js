@@ -5,7 +5,7 @@ function reportEditorEngine(data, edits, serializeOutput = true, withCompleteGtf
   const errors = [], key = value => String(value ?? '').trim().toUpperCase();
   const codes = new Set(), sourceIds = new Set(), targets = new Map();
   const maxLength = Number(data.placeCodeMaxLength) === 8 ? 8 : 6;
-  const codePattern = new RegExp(`^[A-Za-z0-9]{1,${maxLength}}$`);
+  const codePattern = new RegExp(data.trapeze?.config?.enabled?`^[A-Za-z0-9_-]{1,8}$`:`^[A-Za-z0-9]{1,${maxLength}}$`);
   for (const place of places) {
     place.code = String(place.code ?? '').trim();
     place.description = String(place.description ?? '').trim();
@@ -536,7 +536,7 @@ function placeReportEditorRuntime() {
   const dataNode = document.getElementById('report-data'), data = JSON.parse(dataNode.textContent);
   const en = data.language === 'en', t = data.editor;
   const maxLength = Number(data.placeCodeMaxLength) === 8 ? 8 : 6;
-  const codePattern = new RegExp(`^[A-Za-z0-9]{1,${maxLength}}$`);
+  const codePattern = new RegExp(data.trapeze?.config?.enabled?`^[A-Za-z0-9_-]{1,8}$`:`^[A-Za-z0-9]{1,${maxLength}}$`);
   const message = (fr, english) => en ? english : fr;
   const packageTools = reportPackageTools(), packageAvailability = packageTools.availability(data);
   Object.assign(t, {
@@ -556,7 +556,7 @@ function placeReportEditorRuntime() {
   const search = document.getElementById('place-search'), count = document.getElementById('result-count');
   const status = document.getElementById('client-edit-status');
   const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-  let filter = 'all', dirty = false, corrected;
+  let filter = 'all', dirty = false, corrected, placeReviewHasErrors = false;
   // Preserve only cards edited within the current search, not all historical names.
   const retainedSearchPlaces=new Set();
   let fileSaver,reviewer;
@@ -630,8 +630,28 @@ function placeReportEditorRuntime() {
     count.textContent = shown + ' ' + data.shown;
     document.getElementById('empty-results').classList.toggle('visible', shown === 0);
   }
-  function validate() {
+  function trapezeReportState(){
+    if(!data.trapeze?.config?.enabled||typeof trapezeImportTools!=='function')return null;
+    const input=JSON.parse(JSON.stringify(data.trapeze.input)),config=JSON.parse(JSON.stringify(data.trapeze.config)),split=[];
+    const nodes=new Map();
+    for(const point of data.points||[]){const source=input.facts.stops.find(s=>String(s.stop_id)===point.id);if(!source)continue;const place=currentPlace(assigned(point.id));if(!place)continue;const node=String(source.stop_code||'');if(!nodes.has(node))nodes.set(node,new Set());nodes.get(node).add(place.code);config.assignmentApprovals[point.id]=place.code;}
+    for(const [node,codes]of nodes){if(codes.size===1)config.mappings[node]={target:[...codes][0],approved:true};else split.push(node);}
+    for(const m of Object.values(config.mappings)){const old=data.places.find(p=>p.originalCode===m.target);if(old)m.target=currentPlace(old.key).code;}
+    input.additionalIssues=split.map(node=>({code:'SPLIT_NODE_ASSIGNMENTS',subject:node,detail:'One Trapeze node assigned to multiple places; resolve before export.'}));const model=trapezeImportTools().analyze(input,config);
+    return {input,config,model};
+  }
+  function refreshTrapezeReport(){
+    const current=trapezeReportState();if(!current)return;
+    let host=document.getElementById('trapeze-report-validation');if(!host){host=document.createElement('section');host.id='trapeze-report-validation';host.className='overview';document.querySelector('main').append(host);const link=document.createElement('a');link.href='#trapeze-report-validation';link.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 6 6"></path></svg><span>Trapeze Import Validation</span>';link.className='client-review-link';document.querySelector('.search-box').append(link);const style=document.createElement('style');style.id='trapeze-report-style';style.textContent=trapezeStyles();document.head.append(style);}
+    mountTrapezeValidation(host,current.input,current.config,next=>{data.trapeze.config=next;markChanged();validate(false);},en?'en':'fr',true,true);
+  }
+  function validate(refreshTrapeze=true) {
     corrected = reportEditorEngine(data, edits, false, packageAvailability.ready);
+    // Place approvals concern the GTFS edits. Deadhead conversion blockers
+    // still prevent export, but must not lock the independent place review.
+    placeReviewHasErrors = corrected.errors.length > 0;
+    const trapeze=trapezeReportState();if(trapeze&&!trapeze.model.ready)corrected.errors.push('Trapeze: '+trapeze.model.issues.length+' blocking errors / erreurs bloquantes');
+    if(trapeze&&refreshTrapeze)refreshTrapezeReport();
     status.textContent = corrected.errors.length ? corrected.errors.map(error => t[error] || error).join(' ') : (data.gtfs ? t.ready : t.unavailable) + (dirty ? message(' · Enregistrez le rapport pour conserver vos choix.', ' · Save the report to keep your changes.') : '');
     status.setAttribute('role', corrected.errors.length ? 'alert' : 'status');
     for (const id of ['download-client-stops', 'download-client-times']) {
@@ -828,6 +848,7 @@ function placeReportEditorRuntime() {
     clone.querySelectorAll('[data-stop-assignment]').forEach(select=>{const id=select.dataset.assignmentId||select.closest('[data-stop-row]')?.dataset.stopId,target=assigned(id)||'__keep__';select.querySelectorAll('option').forEach(option=>{if(option.value!==target)option.remove();else option.setAttribute('selected','');});});
     const packageButton=clone.querySelector('#download-client-package');
     if(packageButton){packageButton.textContent=message('Télécharger le ZIP de retour client','Download client-return ZIP');packageButton.disabled=corrected.errors.length>0||!packageAvailability.ready;}
+    clone.querySelector('#trapeze-report-validation')?.remove();clone.querySelector('#trapeze-report-style')?.remove();clone.querySelectorAll('a[href="#trapeze-report-validation"]').forEach(n=>n.remove());
     clone.querySelector('#report-data').textContent = JSON.stringify(snapshot).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     clone.querySelectorAll('[data-report-place],[data-report-filter-item],.nav-group').forEach(node=>node.hidden=false);
     return '<!doctype html>\n' + clone.outerHTML;
@@ -884,9 +905,10 @@ function placeReportEditorRuntime() {
       const bundle=packageTools.zip([
         {name:data.filename+(en?'_edited.html':'_corrige.html'),text:html},
         {name:'GTFS_finalise.zip',bytes:gtfsZip},
+        ...(data.trapeze?.config?.enabled?trapezeExportFiles(trapezeReportState().input,trapezeReportState().config):[]),
         {name:en?'changes.json':'modifications.json',text:JSON.stringify({savedAt,...summary,placeApprovals},null,2)},
         {name:en?'READ_ME.txt':'LIRE_MOI.txt',text:message('Retour client : ouvrir le rapport HTML pour consulter le compte rendu avant/après en première page. Après revue, utiliser GTFS_finalise.zip pour votre procédure d’import HASTUS. Les horaires et les coordonnées des stops ne sont pas modifiés. Conserver le GTFS d’origine.','Client return: open the HTML report to review the before/after summary on the first page. After review, use GTFS_finalise.zip for your HASTUS import workflow. Schedules and stop coordinates are unchanged. Keep the original GTFS.')}
-      ]);
+      ],{allowPaths:true});
       download(data.filename+(en?'_client_return.zip':'_retour_client.zip'),bundle,'application/zip');
       if(!fileSaver.state.handle&&fileSaver.state.revision===revision){data.savedAt=savedAt;dirty=false;}validate();
     }catch(error){status.textContent=t[error.message]||message('Impossible de créer le ZIP : ','Could not create ZIP: ')+error.message;status.setAttribute('role','alert');}
@@ -903,6 +925,6 @@ function placeReportEditorRuntime() {
     document.querySelectorAll('button[data-filter]').forEach(button=>{const selected=button.dataset.filter==='all';button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
     applyFilter();cardByKey.get(key)?.scrollIntoView({block:'start',behavior:'instant'});
   }
-  reviewer=mountReportReview({data,edits,cards:cardByKey,currentPlace,assigned,points,controls,markChanged:()=>{markChanged();refreshReview();},applyFilter,revealPlace,hasErrors:()=>Boolean(corrected?.errors.length)});
+  reviewer=mountReportReview({data,edits,cards:cardByKey,currentPlace,assigned,points,controls,markChanged:()=>{markChanged();refreshReview();},applyFilter,revealPlace,hasErrors:()=>placeReviewHasErrors});
   refreshReview();
 }

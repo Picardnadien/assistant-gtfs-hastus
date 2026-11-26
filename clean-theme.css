@@ -154,3 +154,32 @@ body[data-workflow="geographic"] #geographic-source-choice{display:none!importan
 #optional-hastus-imports .dropzone{min-height:0;gap:10px}
 .clean-theme.combined-imports #source-section{display:none!important}
 @media(max-width:700px){.clean-theme #optional-feed-slot{order:6;width:100%}#optional-hastus-imports>.upload-grid{grid-template-columns:1fr}}
+/* Trapeze is a full-width disclosure, not the two-column naming form. */
+#feed-section #trapeze-options{display:block;grid-column:1/-1;min-width:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#trapeze-options>summary{display:list-item;cursor:pointer;padding:18px 22px;font-size:15px;font-weight:600;line-height:1.4}
+#trapeze-options>label.inline-check{display:flex;align-items:center;gap:10px;margin:0;padding:16px 22px;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink)}
+#trapeze-options>label.inline-check input{width:18px;height:18px;flex:none;margin:0}
+#trapeze-options #trapeze-import-body{display:block;padding:0 22px 22px;min-width:0;font-size:14px;line-height:1.6}
+#trapeze-options:not([open])>*:not(summary),#trapeze-options #trapeze-import-body[hidden]{display:none!important}
+#trapeze-import-body>label{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 0;font-size:14px}
+#trapeze-import-body>p{margin:0 0 12px;color:var(--muted)}
+#trapeze-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#trapeze-columns>details{display:block;margin:0;padding:14px;min-width:0;border-radius:8px}
+#trapeze-columns>details>summary{cursor:pointer;font-size:13px;font-weight:600}
+#trapeze-columns>details:not([open])>*:not(summary){display:none!important}
+#trapeze-columns>details[open]{grid-column:1/-1}
+#trapeze-options #trapeze-report{display:inline-flex;align-items:center;gap:12px;width:auto;max-width:100%;font-size:14px;padding:12px 18px;border:1px solid #a4cb74;margin:0 0 12px;background:#b4d985;color:#18271f;text-align:left;border-radius:18px 0;white-space:normal}
+#trapeze-options #trapeze-report:hover:not(:disabled){background:#c4e59c}
+#trapeze-options #trapeze-report:focus-visible{outline:3px solid #557630;outline-offset:3px}
+#trapeze-options #trapeze-report:disabled{opacity:.5}
+#trapeze-options .trapeze-panel{border-top:1px solid var(--line);padding-top:18px;margin-top:12px}
+#trapeze-options .trapeze-panel h2{font-size:23px;margin:0 0 8px}
+#trapeze-options .trapeze-controls{gap:16px;margin:20px 0;align-items:end}
+#trapeze-options .trapeze-controls label{font-size:13px;font-weight:500}
+#trapeze-options .trapeze-controls label:first-child{flex:1 1 220px}
+#trapeze-options .trapeze-controls input,#trapeze-options .trapeze-controls select{min-height:40px;margin:0;font-size:14px}
+#trapeze-options .trapeze-panel details{display:block;border-radius:8px;padding:16px 18px;margin:10px 0}
+#trapeze-options .trapeze-panel summary{font-size:14px;line-height:1.5}
+#trapeze-options .trapeze-status{font-size:14px;line-height:1.8;border-radius:0 6px 6px 0}
+body.clean-dark-theme #trapeze-options .trapeze-status{background:#30422d;color:#e3eed9;border-color:#aaca7a}
+@media(max-width:700px){#trapeze-columns{grid-template-columns:1fr}#trapeze-options>summary,#trapeze-options>label.inline-check{padding:14px}#trapeze-options #trapeze-import-body{padding:0 14px 14px}}

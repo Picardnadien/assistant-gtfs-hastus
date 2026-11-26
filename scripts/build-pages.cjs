@@ -1,8 +1,8 @@
 // Deliberately package only application resources, never the repository root.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
-const ARCHIVES=['14.3','14.2','14.1','14.0','13.12','13.02','12.0','11.0','10.0'];
+const ARCHIVES=['14.4.1','14.3','14.2','14.1','14.0','13.12','13.02','12.0','11.0','10.0'];
 // Preserve the final published fixes, which followed the original release tags.
-const ARCHIVE_REFS={'14.3':'5fcec5aa0550693da0e8fab57cc003bc5a0220f3','14.2':'c4047531f5cde0f8637a8fc863b94ee2ec5c5a6e','14.1':'969ea6994606a2e3d6db2e6d3d2072714b335f40','14.0':'74e2f13f3807c32cdfe6ed483456209e5eae439b','13.12':'9690e9e28ff8b88f2599914780bb8be9f90e1cb6'};
+const ARCHIVE_REFS={'14.4.1':'15cd68c036f43806011e1c3785774bbeae315dba','14.3':'5fcec5aa0550693da0e8fab57cc003bc5a0220f3','14.2':'c4047531f5cde0f8637a8fc863b94ee2ec5c5a6e','14.1':'969ea6994606a2e3d6db2e6d3d2072714b335f40','14.0':'74e2f13f3807c32cdfe6ed483456209e5eae439b','13.12':'9690e9e28ff8b88f2599914780bb8be9f90e1cb6'};
 function buildPages(root,destination){
   const version=fs.readFileSync(path.join(root,'VERSION'),'utf8').trim();
   if(!/^\d+\.\d+(?:\.\d+)?$/.test(version))throw new Error('Invalid VERSION');

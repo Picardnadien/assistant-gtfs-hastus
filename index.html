@@ -2,16 +2,17 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="application-version" content="14.4.1">
+  <meta name="application-version" content="16.0">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The GTFS Missing Link</title>
-  <link rel="stylesheet" href="styles.css?v=14.4.1-r6">
-  <link rel="stylesheet" href="clean-theme.css?v=14.4.1-r2">
-  <link rel="stylesheet" href="place-code-layout.css?v=14.4.1">
-  <link rel="stylesheet" href="service-import-plan.css?v=14.4.1">
-  <link rel="stylesheet" href="tutorial.css?v=14.4.1">
-  <link rel="stylesheet" href="assignment-diagnostics.css?v=14.4.1">
-</head>
+  <link rel="stylesheet" href="styles.css?v=16.0-r6">
+  <link rel="stylesheet" href="clean-theme.css?v=16.0-r2">
+  <link rel="stylesheet" href="place-code-layout.css?v=16.0">
+  <link rel="stylesheet" href="service-import-plan.css?v=16.0">
+  <link rel="stylesheet" href="tutorial.css?v=16.0">
+  <link rel="stylesheet" href="assignment-diagnostics.css?v=16.0">
+  <link rel="stylesheet" href="studio-shell.css?v=phase2">
+<link rel="stylesheet" href="sober-theme.css?v=16.0"></head>
 <body class="clean-theme">
   <aside id="local-file-warning" class="local-file-warning hidden" role="alert">
     <strong>Ouverture directe détectée : les cartes OpenStreetMap peuvent être refusées.</strong>
@@ -110,6 +111,14 @@
       <div id="mapping-grid" class="mapping-grid"></div>
       </details>
       </div>
+      <details id="trapeze-options" class="place-naming-setting" style="grid-column:1/-1" data-no-translate>
+        <summary>Import from Trapeze</summary>
+        <label class="inline-check"><input id="trapeze-enabled" type="checkbox"> Trapeze Import — Consider stop_code as Nodes</label>
+        <div id="trapeze-import-body" hidden><p>Stop ID conservés · casse originale · codes jusqu’à 8 caractères, sans troncature / Original Stop IDs and case, up to 8 characters, no truncation.</p>
+          <label>Matrice deadhead Excel / Excel deadhead matrix <input id="trapeze-matrix" type="file" accept=".xlsx"></label>
+          <div id="trapeze-columns"></div><button id="trapeze-report" type="button" class="primary report-html-featured"><span aria-hidden="true">▤</span><span><strong>Rapport HTML · Trapeze Import Validation</strong></span></button><div id="trapeze-validation"></div>
+        </div>
+      </details>
       <div id="optional-feed-slot" class="hidden"></div>
       <div id="gtfs-source-status"><div id="gtfs-status" class="status-line">Aucun GTFS chargé</div><div id="gtfs-files" class="file-chips"></div></div>
     </section>
@@ -254,29 +263,33 @@
     </section>
   </main>
   <footer>Prototype de préparation · aucune écriture directe dans HASTUS <span data-no-translate>· v14.4.1</span></footer>
-  <script src="report-package.js?v=14.4.1"></script>
-  <script src="report-payload.js?v=14.4.1"></script>
-  <script src="report-network.js?v=14.4.1-r3"></script>
-  <script src="report-timetable-export.js?v=14.4.1"></script>
-  <script src="report-network-document.js?v=14.4.1"></script>
-  <script src="report-editor.js?v=14.4.1-r2"></script>
-  <script src="app-translations.js?v=14.4.1-r2"></script>
-  <script src="app-shell.js?v=14.4.1"></script>
-  <script src="workspace-storage.js?v=14.4.1"></script>
-  <script src="map-tools.js?v=14.4.1-r3"></script>
-  <script src="hastus-corrections.js?v=14.4.1"></script>
-  <script src="report-existing.js?v=14.4.1"></script>
-  <script src="assignment-diagnostics.js?v=14.4.1-r1"></script>
-  <script src="scheduling-units.js?v=14.4.1"></script>
-  <script src="service-import-plan.js?v=14.4.1"></script>
-  <script src="working-timetable.js?v=14.4.1-r4"></script>
-  <script src="day-route-summary.js?v=14.4.1"></script>
+  <script src="report-package.js?v=16.0"></script>
+  <script src="report-payload.js?v=16.0"></script>
+  <script src="report-network.js?v=16.0-r3"></script>
+  <script src="report-timetable-export.js?v=16.0"></script>
+  <script src="report-network-document.js?v=16.0"></script>
+  <script src="report-editor.js?v=16.0-r2"></script>
+  <script src="app-translations.js?v=16.0-r2"></script>
+  <script src="app-shell.js?v=16.0"></script>
+  <script src="workspace-storage.js?v=16.0"></script>
+  <script src="map-tools.js?v=16.0-r3"></script>
+  <script src="hastus-corrections.js?v=16.0"></script>
+  <script src="report-existing.js?v=16.0"></script>
+  <script src="assignment-diagnostics.js?v=16.0-r1"></script>
+  <script src="scheduling-units.js?v=16.0"></script>
+  <script src="service-import-plan.js?v=16.0"></script>
+  <script src="working-timetable.js?v=16.0-r4"></script>
+  <script src="day-route-summary.js?v=16.0"></script>
   <script src="stop-description-check.js"></script>
-  <script src="network-explorer-data.js?v=14.4.1"></script>
-  <script src="app.js?v=14.4.1-r7"></script>
-  <script src="network-explorer-bridge.js?v=14.4.1"></script>
+  <script src="network-explorer-data.js?v=16.0"></script>
+  <script src="trapeze-import.js?v=16.0"></script>
+  <script src="trapeze-ui.js?v=16.0"></script>
+  <script src="app.js?v=16.0-r7"></script>
+  <script src="network-explorer-bridge.js?v=16.0"></script>
   <dialog id="tutorial-dialog" aria-labelledby="tutorial-title" data-no-translate></dialog>
-  <script src="tutorial.js?v=14.4.1"></script>
+  <script src="trapeze-workflow.js?v=16.0"></script>
+  <script src="tutorial.js?v=16.0"></script>
+  <script src="studio-shell.js?v=phase2"></script>
   <script>initAppShell();initSchedulingUnits();initTutorial();</script>
 </body>
 </html>

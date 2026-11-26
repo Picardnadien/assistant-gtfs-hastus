@@ -1,5 +1,18 @@
 # Notes de version
 
+## v16.0 — 25 novembre 2026
+
+- Identité sobre commune : gris neutres, blanc, vert discret, thèmes clair/sombre et contrôles arrondis.
+- Thème embarqué dans les rapports HTML autonomes et les vues imprimables ; portail, accueil et explorateur harmonisés.
+- Navigation Studio et identité de projet conservée dans les sauvegardes.
+- Import Trapeze optionnel : correspondances, sélection des garages, usages début/fin/intermédiaire, filtres par colonne à cases à cocher et recherche rapide.
+- Trois variations deadhead renommables avec plages multiples ; décisions tracées, contrôles regroupés par cause et export TXT bloqué tant que nécessaire.
+- Validation des places indépendante des blocages deadhead.
+- Archive de la v14.4.1 et notes précédentes repliées sur l’accueil.
+
+Régénérer les rapports HTML pour bénéficier de cette version. Les fichiers de correspondance restent intermédiaires lorsqu’un schéma natif HASTUS n’est pas confirmé. Le calcul de matrice par service en ligne reste hors de cette version.
+
+
 ## 14.4.1 — 2026-11-14
 
 - Diagnostic HTML : menu latéral, filtres, revue, sauvegarde et exports. Sommaire replié et guide unifié.
