@@ -263,6 +263,7 @@ function mountReportReview({data,edits,cards,currentPlace,assigned,points,contro
     .place-review-actions button:disabled{opacity:.5;cursor:default}
     .place-review-actions button:focus-visible{outline:3px solid #557630;outline-offset:3px}
     @media screen{
+      body:not(.review-mode) .overview,body:not(.review-mode) [data-report-place]{box-sizing:border-box;width:100%;max-width:none;margin-left:0;margin-right:0;padding:12px}
       body:not(.review-mode) [data-report-place]{padding:12px;max-width:none;scroll-margin-top:var(--report-anchor-offset,70px)}
       body:not(.review-mode) [data-report-place]>header{display:none}
       body:not(.review-mode) [data-report-place]>.title-row{margin:0 0 10px;gap:10px}

@@ -183,3 +183,33 @@ body[data-workflow="geographic"] #geographic-source-choice{display:none!importan
 #trapeze-options .trapeze-status{font-size:14px;line-height:1.8;border-radius:0 6px 6px 0}
 body.clean-dark-theme #trapeze-options .trapeze-status{background:#30422d;color:#e3eed9;border-color:#aaca7a}
 @media(max-width:700px){#trapeze-columns{grid-template-columns:1fr}#trapeze-options>summary,#trapeze-options>label.inline-check{padding:14px}#trapeze-options #trapeze-import-body{padding:0 14px 14px}}
+/* Workspace is the first workflow step, independent from source imports. */
+.clean-theme #workspace-section{display:block;margin:0 0 24px;padding:24px}
+.clean-theme #workspace-section .workspace-copy{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.clean-theme #workspace-section .workspace-copy small{display:block;margin-top:4px}
+.clean-theme #workspace-section .workspace-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.clean-theme #workspace-section .workspace-controls>label{flex:1 1 350px;min-width:0;display:grid;gap:6px}
+.clean-theme #workspace-section .workspace-controls select{width:100%;min-width:0}
+.clean-theme #workspace-section .workspace-status{margin-top:16px}
+.clean-theme #feed-section,.clean-theme.combined-imports #feed-section{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.clean-theme:not(.combined-imports) #gtfs-source-inputs{grid-column:1/-1}
+@media(max-width:700px){.clean-theme #workspace-section{padding:16px}.clean-theme #workspace-section .workspace-controls{display:grid;grid-template-columns:1fr}.clean-theme #workspace-section .workspace-controls>label{width:100%}}
+.clean-theme #gtfs-source-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.clean-theme #gtfs-source-inputs .dropzone{min-width:0;min-height:0;padding:18px;gap:8px;justify-content:start;align-content:start}
+.clean-theme #gtfs-source-inputs .file-no{font-size:20px;line-height:1.2;margin:0}
+.clean-theme #gtfs-source-inputs input[type=file]{width:100%;min-width:0;margin-top:8px}
+@media(max-width:700px){.clean-theme #gtfs-source-inputs{grid-template-columns:1fr}}
+
+/* A clear entry point for the optional Trapeze workflow. */
+body #trapeze-options{border-left:3px solid var(--studio-green)!important;overflow:hidden}
+body #trapeze-options>summary.trapeze-import-heading{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--studio-soft)!important;list-style:none;cursor:pointer}
+#trapeze-options>summary.trapeze-import-heading::-webkit-details-marker{display:none}
+#trapeze-options .trapeze-import-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:10px;background:var(--studio-panel);color:var(--studio-green);border:1px solid var(--studio-line)}
+#trapeze-options .trapeze-import-copy{display:grid;gap:5px;min-width:0}
+#trapeze-options .trapeze-import-copy strong{font-size:16px;font-weight:600;line-height:1.3}
+#trapeze-options .trapeze-import-copy small{font-size:12px;font-weight:400;line-height:1.5;color:var(--studio-muted)}
+#trapeze-options .trapeze-import-chevron{margin-left:auto;color:var(--studio-green);font-size:24px;line-height:1}
+#trapeze-options[open] .trapeze-import-chevron{transform:rotate(180deg)}
+body #trapeze-options>summary.trapeze-import-heading:hover{background:color-mix(in srgb,var(--studio-green) 14%,var(--studio-panel))!important}
+#trapeze-options>summary.trapeze-import-heading:focus-visible{outline:2px solid var(--studio-green);outline-offset:-4px}
+@media(max-width:700px){body #trapeze-options>summary.trapeze-import-heading{padding:14px;gap:10px}}

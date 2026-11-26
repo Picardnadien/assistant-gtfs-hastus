@@ -1,6 +1,12 @@
 # Notes de version
 
-## v16.0 — 25 novembre 2026
+## v16.0 — mise à jour du 26 novembre 2026
+
+- Espace de travail en première étape ; imports ZIP et dossier côte à côte et entrée Trapeze plus visible.
+- Filtres Excel et recherche dans les listes Trapeze ; confirmation des correspondances directement dans les conflits, y compris dans le rapport HTML. Bouton vert après validation.
+- Export de la matrice deadhead seule : les contrôles propres au GTFS ne bloquent plus le TXT. Confirmation explicite des exclusions de TP uniquement intermédiaires, avec journal des lignes concernées.
+- Détection des virgules décalées dans les coordonnées, y compris par comparaison avec la zone du réseau ; propositions sans correction automatique.
+- Rapports : présentation et fiches de places alignées sur les mêmes marges. Régénérez les rapports HTML existants.
 
 - Identité sobre commune : gris neutres, blanc, vert discret, thèmes clair/sombre et contrôles arrondis.
 - Thème embarqué dans les rapports HTML autonomes et les vues imprimables ; portail, accueil et explorateur harmonisés.

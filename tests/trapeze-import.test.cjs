@@ -44,3 +44,59 @@ assert.equal(usage.find(m=>m.node==='Beta').tripUsage.end,true);
 const nonTp=fixture();nonTp.tables.times.rows.forEach(r=>r.timepoint='0');
 assert.equal(tools.analyze(nonTp,settings()).mappings.find(m=>m.node==='Beta').tripUsage.end,true);
 console.log('PASS node trip usage aggregation, mixed roles and non-TP endpoint');
+// A matrix-only export does not create GTFS stations or change stop assignments.
+{
+ const source=fixture(),config=settings();
+ for(const stop of source.tables.stops.rows){stop.stop_lat='';stop.stop_lon='';stop.parent_station='OLD';}
+ const result=tools.analyze(source,config);
+ assert(!result.ready,'combined GTFS validation must remain blocked');
+ assert(result.issues.some(i=>i.code==='PLACE_COORDINATES'));
+ assert(result.issues.some(i=>i.code==='EXISTING_ASSIGNMENT'));
+ assert.equal(tools.deadheadIssues(result).length,0);
+ assert.equal(tools.exportTxt(result,config),txt,'coordinates and GTFS assignments do not change the matrix');
+ config.version='';
+ assert.throws(()=>tools.exportTxt(tools.analyze(source,config),config));
+ config.version='2701_B';config.sheets[1].rows.push(row('Unmapped','Alpha'));
+ assert.throws(()=>tools.exportTxt(tools.analyze(source,config),config),'unconfirmed mappings still block');
+ assert.throws(()=>tools.exportTxt(tools.analyze(source,{enabled:false}),config));
+ console.log('PASS matrix-only export: missing coordinates and GTFS assignments allowed; GTFS gate, version and mapping gates retained');
+}
+{
+ const source=fixture(),config=settings();source.tables.stops.rows[0].stop_lat='38886027';source.tables.stops.rows[0].stop_lon='-77021999';
+ const before=copy(source),result=tools.analyze(source,config);
+ assert.equal(result.coordinateChecks.length,2);
+ assert(result.coordinateChecks[0].candidates.some(c=>c.value===38.886027));
+ assert(result.coordinateChecks[1].candidates.some(c=>c.value===-77.021999));
+ assert.deepEqual(source,before);
+ assert.equal(tools.deadheadIssues(result).length,0);
+ assert(tools.exportTxt(result,config).includes('linkdt;'));
+ assert.equal(tools.analyze(fixture(),config).coordinateChecks.length,0);
+ console.log('PASS decimal offset proposals, source preservation and independent matrix export');
+}
+{
+ const source=fixture(),config=settings();source.tables.stops.rows[2].stop_code='Middle';
+ config.mappings.Middle={target:'Alpha',approved:false};
+ config.sheets[1].rows.push(row('Middle','Beta'));
+ let result=tools.analyze(source,config),review=tools.intermediateReview(result);
+ assert.deepEqual(review.nodes,['Middle']);assert.equal(review.omittedRecords.length,1);
+ assert.equal(tools.deadheadIssues(result).length,0);
+ assert.throws(()=>tools.exportTxt(result,config));
+ assert(tools.exportTxt(result,config,JSON.stringify(review)).includes('linkdt;'));
+ assert(!tools.exportTxt(result,config,JSON.stringify(review)).includes(';Middle;'));
+ source.tables.times.rows.push({trip_id:'extra',stop_id:'003',stop_sequence:'0',timepoint:'1'});
+ result=tools.analyze(source,config);assert.equal(tools.intermediateReview(result).nodes.length,0);
+ assert(tools.deadheadIssues(result).some(i=>i.code.startsWith('MAPPING_')));
+ assert.throws(()=>tools.exportTxt(result,config,JSON.stringify(review)));
+ console.log('PASS intermediate-only confirmation gate, explicit omitted rows, and endpoint protection');
+}
+{
+ const source=fixture(),config=settings();
+ source.tables.stops.rows=Array.from({length:10},(_,i)=>({stop_id:String(i),stop_code:'Alpha',stop_name:'Network',stop_lat:String(38.65+i*.001),stop_lon:String(-77.29+i*.001)}));
+ source.tables.stops.rows.push({stop_id:'2094',stop_code:'Beta',stop_lat:'38.656395',stop_lon:'-0.772903'},{stop_id:'938',stop_code:'Alpha',stop_lat:'3.862994',stop_lon:'-77.348676'});
+ const before=copy(source),result=tools.analyze(source,config);
+ assert(result.coordinateChecks.find(x=>x.stopId==='2094').candidates.some(x=>Math.abs(x.value+77.2903)<1e-8));
+ assert(result.coordinateChecks.find(x=>x.stopId==='938').candidates.some(x=>Math.abs(x.value-38.62994)<1e-8));
+ assert.equal(result.coordinateChecks.length,2);assert.deepEqual(source,before);
+ const small=fixture();small.tables.stops.rows[0].stop_lon='-0.75';assert.equal(tools.analyze(small,config).coordinateChecks.length,0);
+ console.log('PASS network-relative decimal shifts in valid ranges, unchanged source, small network abstention');
+}

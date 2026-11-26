@@ -63,6 +63,41 @@ function trapezeImportTools(){
       if(!generated.has(code))generated.set(code,{code,description:p.description,stops:[],originalNodes:[],lat:null,lon:null,existing:false});const g=generated.get(code);g.stops.push(...p.stops);g.originalNodes.push(p.code);
       for(const id of p.stops){const stop=byStop.get(id),old=existing.filter(x=>(x.stopIds||[]).includes(id)),parents=[...new Set([trim(stop.parent_station),...old.map(x=>x.id)].filter(Boolean))];if(parents.some(x=>x!==code)&&c.assignmentApprovals[id]!==code)fatal('EXISTING_ASSIGNMENT',id,parents.join(' / ')+' → '+code+' requires approval.');}
     }
+    // Propose decimal shifts only for out-of-range numeric coordinates.
+    // In-range values cannot be diagnosed without a trusted geographic reference.
+    const coordinateChecks=[];
+    for(const stop of physical)for(const [field,limit] of [['stop_lat',90],['stop_lon',180]]){
+      const original=str(stop[field]),raw=trim(original),value=Number(raw.replace(',','.'));
+      if(!raw||!Number.isFinite(value)||Math.abs(value)<=limit)continue;
+      const candidates=[];
+      for(let shift=1;shift<=8;shift++){const proposed=value/10**shift;if(Math.abs(proposed)<=limit&&Math.abs(proposed)>=1)candidates.push({shift,value:proposed});}
+      if(!candidates.length)continue;
+      const detail=field+' = '+original+'; possible decimal shifts: '+candidates.map(x=>x.value.toFixed(6)+' (÷10^'+x.shift+')').join(' / ')+'. Verify against the source; no automatic correction.';
+      coordinateChecks.push({stopId:str(stop.stop_id),description:str(stop.stop_name),field,original,candidates});
+      warning('COORDINATE_DECIMAL_SHIFT',str(stop.stop_id),detail);
+    }
+    // Infer a reference area only when a clear majority forms a compact network.
+    const numeric=v=>trim(v)===''?NaN:Number(str(v).replace(',','.'));
+    const geographic=physical.map(s=>({s,lat:numeric(s.stop_lat),lon:numeric(s.stop_lon)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&!(p.lat===0&&p.lon===0));
+    const median=values=>{const a=[...values].sort((a,b)=>a-b);return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;};
+    const km=(a,b)=>{const rad=Math.PI/180,dlat=(b.lat-a.lat)*rad,dlon=(b.lon-a.lon)*rad,h=Math.sin(dlat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dlon/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,h)));};
+    if(geographic.length>=5){
+      const centre={lat:median(geographic.map(p=>p.lat)),lon:median(geographic.map(p=>p.lon))};
+      const core=geographic.filter(p=>km(p,centre)<=100);
+      if(core.length>=4&&core.length/geographic.length>=.7){
+        const distances=core.map(p=>km(p,centre)).sort((a,b)=>a-b);
+        const radius=Math.max(10,distances[Math.floor((distances.length-1)*.95)]*1.5);
+        for(const p of geographic){const originalDistance=km(p,centre);if(originalDistance<=Math.max(100,radius*3))continue;
+          for(const [field,axis,limit] of [['stop_lat','lat',90],['stop_lon','lon',180]]){
+            const candidates=[];
+            for(let shift=-6;shift<=6;shift++){if(!shift)continue;const value=p[axis]*10**shift;if(Math.abs(value)>limit)continue;const distance=km({...p,[axis]:value},centre);if(distance<=radius&&distance<originalDistance/10)candidates.push({shift,value,distanceKm:distance});}
+            if(!candidates.length)continue;
+            coordinateChecks.push({stopId:str(p.s.stop_id),description:str(p.s.stop_name),field,original:str(p.s[field]),candidates,method:'NETWORK_DECIMAL_SHIFT',originalDistanceKm:originalDistance});
+            warning('COORDINATE_DECIMAL_SHIFT',str(p.s.stop_id),field+' = '+p.s[field]+'; '+Math.round(originalDistance)+' km from network centre. Possible values: '+candidates.map(x=>x.value.toFixed(6)+' (×10^'+x.shift+')').join(' / ')+'. Verify against source; no automatic correction.');
+          }
+        }
+      }
+    }
     for(const g of generated.values()){
       const e=existing.filter(x=>key(x.id)===key(g.code));g.existing=e.length>0;if(e.length&&!g.originalNodes.every(n=>c.mappings[n]?.approved&&c.mappings[n]?.target===g.code))fatal('EXISTING_PLACE_CONFLICT',g.code,'Existing HASTUS place: confirm reuse in mapping table.');
       const coords=g.stops.map(id=>byStop.get(id)).filter(s=>trim(s.stop_lat)!==''&&trim(s.stop_lon)!==''&&Number.isFinite(+s.stop_lat)&&Math.abs(+s.stop_lat)<=90&&Number.isFinite(+s.stop_lon)&&Math.abs(+s.stop_lon)<=180);if(coords.length){g.lat=coords.reduce((v,s)=>v+(+s.stop_lat),0)/coords.length;g.lon=coords.reduce((v,s)=>v+(+s.stop_lon),0)/coords.length;}else fatal('PLACE_COORDINATES',g.code,'No valid coordinates to create GTFS parent station.');
@@ -112,13 +147,20 @@ function trapezeImportTools(){
     for(const s of facts.stats)if(!byStop.has(s.id))fatal('UNKNOWN_STOP',s.id,'Referenced by stop_times.txt but absent from physical stops.');
     const blockMovements=[],tripById=new Map(facts.trips.map(t=>[str(t.trip_id),t])),blocks=new Map();for(const e of facts.endpoints){const t=tripById.get(e.trip);if(!trim(t?.block_id)||!trim(t.service_id)||e.start===null||e.end===null||e.end<e.start)continue;const k=JSON.stringify([t.service_id,t.block_id]);if(!blocks.has(k))blocks.set(k,[]);blocks.get(k).push(e);}
     for(const [block,items]of blocks){if(facts.hasFrequencies){warning('FREQUENCY_BLOCK',block,'Frequency-based service: required movements are not inferred.');continue;}items.sort((a,b)=>a.start-b.start);if(items.some((e,i)=>i&&e.start<items[i-1].end)){warning('AMBIGUOUS_BLOCK',block,'Overlapping trips: no confirmed movement inferred.');continue;}for(let i=1;i<items.length;i++){const a=items[i-1],b=items[i],from=stopPlace(a.last),to=stopPlace(b.first);if(!from||!to||from===to)continue;const relation=relations.find(r=>r.from===from&&r.to===to);if(!relation)blockMovements.push({from,to,previousTrip:a.trip,nextTrip:b.trip,block,status:'CONFIRMED_MISSING_OPERATIONAL_LINK'});}}
-    return {enabled:true,places:[...generated.values()],stopMappings:physical.map(s=>({stop_id:str(s.stop_id),original_stop_code:str(s.stop_code),original_node:str(s.stop_code),place:stopPlace(str(s.stop_id)),status:lookup.get(str(s.stop_code))?.status||'UNRESOLVED',existing:existing.filter(p=>(p.stopIds||[]).includes(str(s.stop_id))).map(p=>p.id).join(' / '),validation:issues.some(i=>i.subject===str(s.stop_id))?'ERROR':'CHECKED'})),mappings,garageCandidates,relations,timing,coverage,blockMovements,issues,warnings:warn,records:recordsSource,ready:issues.length===0,summary:{timing:timing.length,endpoints:timing.filter(s=>s.starts.length||s.ends.length).length,covered:coverage.filter(c=>c.status==='COVERED').length,uncovered:coverage.filter(c=>c.status!=='COVERED').length,relations:relations.length,affectedTrips:new Set(coverage.filter(c=>c.status!=='COVERED').flatMap(c=>c.trips)).size}};
+    return {enabled:true,places:[...generated.values()],stopMappings:physical.map(s=>({stop_id:str(s.stop_id),original_stop_code:str(s.stop_code),original_node:str(s.stop_code),place:stopPlace(str(s.stop_id)),status:lookup.get(str(s.stop_code))?.status||'UNRESOLVED',existing:existing.filter(p=>(p.stopIds||[]).includes(str(s.stop_id))).map(p=>p.id).join(' / '),validation:issues.some(i=>i.subject===str(s.stop_id))?'ERROR':'CHECKED'})),mappings,garageCandidates,relations,timing,coverage,blockMovements,coordinateChecks,issues,warnings:warn,records:recordsSource,ready:issues.length===0,summary:{timing:timing.length,endpoints:timing.filter(s=>s.starts.length||s.ends.length).length,covered:coverage.filter(c=>c.status==='COVERED').length,uncovered:coverage.filter(c=>c.status!=='COVERED').length,relations:relations.length,affectedTrips:new Set(coverage.filter(c=>c.status!=='COVERED').flatMap(c=>c.trips)).size}};
   }
+  // These checks concern GTFS output only; all mapping and matrix errors remain blocking.
+  function intermediateReview(model){
+    const nodes=model.mappings.filter(m=>!m.approved&&!m.garage&&m.tripUsage?.intermediate&&!m.tripUsage.start&&!m.tripUsage.end&&model.timing.some(t=>t.stopCode===m.node));
+    const names=new Set(nodes.map(m=>m.node));
+    return {nodes:nodes.map(m=>m.node),omittedRecords:model.records.filter(r=>names.has(r.from)||names.has(r.to)).map(r=>r.id)};
+  }
+  function deadheadIssues(model){const gtfsOnly=new Set(['PLACE_COORDINATES','EXISTING_ASSIGNMENT','STOP_PLACE_ID_COLLISION','TIMEPOINT_FIELD','UNKNOWN_STOP']);const optional=new Set(intermediateReview(model).nodes);return model.issues.filter(i=>!gtfsOnly.has(i.code)&&!(i.code.startsWith('MAPPING_')&&optional.has(i.subject)));}
   function csv(headers,rows){const cell=v=>'"'+str(typeof v==='object'?JSON.stringify(v):v).replace(/"/g,'""')+'"';return '\ufeff'+[headers.map(cell).join(';'),...rows.map(row=>headers.map(h=>cell(row[h])).join(';'))].join('\r\n');}
-  function exportTxt(model,settings){if(!model.ready)throw Error('Trapeze: resolve critical errors before final export.');const c=config(settings),clock=v=>{const m=time(v);if(m===null||m<0||m>1439||!Number.isInteger(m))throw Error('HASTUS time must be within 00:00–23:59');const h=Math.floor(m/60);return (h%12||12)+String(m%60).padStart(2,'0')+(h<12?'a':'p');};if(/[;\r\n]/.test(c.versionDescription))throw Error('Invalid version description');
+  function exportTxt(model,settings,confirmation=null){if(model.enabled){const review=intermediateReview(model);if(review.nodes.length&&confirmation!==JSON.stringify(review))throw Error('Confirm intermediate timing-point exclusions before export.');}if(!model.enabled||!model.relations.length||deadheadIssues(model).length)throw Error('Trapeze: resolve deadhead errors before matrix export.');const c=config(settings),clock=v=>{const m=time(v);if(m===null||m<0||m>1439||!Number.isInteger(m))throw Error('HASTUS time must be within 00:00–23:59');const h=Math.floor(m/60);return (h%12||12)+String(m%60).padStart(2,'0')+(h<12?'a':'p');};if(/[;\r\n]/.test(c.versionDescription))throw Error('Invalid version description');
     const header=['deadhead_version',c.version,c.versionDescription,...c.periods.map(p=>p.name),'','','','','CSCHED','0',''].join(';'),lines=[header];c.periods.forEach((p,i)=>{if(!trim(p.name)||/[;\r\n]/.test(p.name))throw Error('Invalid variation name');ranges(p).forEach(r=>lines.push(['deadhead_version_interval','1',i+1,clock(r.start),clock(r.end)].join(';')));});
     for(const r of model.relations){const fields=Array(22).fill('');fields[0]='linkdt';fields[1]=c.version;fields[2]=r.from;fields[3]=r.to;for(let v=0;v<4;v++){fields[5+4*v]=str(v===0?r.base:r.variations[v-1]);fields[6+4*v]=str(r.distance);fields[7+4*v]='2';}lines.push(fields.join(';'));}return lines.join('\r\n')+'\r\n';
   }
-  return {defaults,config,ranges,validCode,time,duration,detect,fields,records,gtfsFacts,analyze,csv,exportTxt};
+  return {defaults,config,ranges,validCode,time,duration,detect,fields,records,gtfsFacts,analyze,deadheadIssues,intermediateReview,csv,exportTxt};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=trapezeImportTools;
