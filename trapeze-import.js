@@ -1,10 +1,10 @@
 /* Pure Trapeze import engine. Serialized into HTML reports; no network or global state. */
 function trapezeImportTools(){
   const str=v=>String(v??''),trim=v=>str(v).trim(),key=v=>trim(v).toUpperCase(),clone=v=>JSON.parse(JSON.stringify(v));
-  const validCode=v=>/^[A-Za-z0-9_-]{1,8}$/.test(str(v));
-  const defaults=()=>({enabled:false,garages:[],garageCodes:{},aliases:{},mappings:{},relations:{},assignmentApprovals:{},version:'2701_B',versionDescription:'Trapeze import',distanceUnit:'source',periods:[{name:'AM',start:'05:00',end:'07:30'},{name:'PM',start:'16:01',end:'16:30'},{name:'EVENING',start:'16:31',end:'23:59'}],garageSuggestions:{WGarag21:'GARMAN','PRTC Gar':'GARWOO'},sheets:[],audit:[]});
+  const validCode=v=>trim(v).length>0&&/^[A-Za-z0-9 _-]{1,8}$/.test(str(v));
+  const defaults=()=>({enabled:false,endpointDeadheadsOnly:false,coordinateOverrides:[],garages:[],garageCodes:{},aliases:{},mappings:{},relations:{},assignmentApprovals:{},version:'2701_B',versionDescription:'Trapeze import',distanceUnit:'source',periods:[{name:'AM',start:'05:00',end:'07:30'},{name:'PM',start:'16:01',end:'16:30'},{name:'EVENING',start:'16:31',end:'23:59'}],sheets:[],audit:[]});
   const ranges=p=>Array.isArray(p.ranges)?p.ranges:[{start:p.start,end:p.end}];
-  function config(value){return {...defaults(),...clone(value||{})};}
+  function config(value){const c={...defaults(),...clone(value||{})};delete c.garageSuggestions;return c;}
   function time(value,numericExcel=false){
     if(value==null||trim(value)==='')return null;
     if(numericExcel){const n=Number(value);return Number.isFinite(n)&&n>=0?Math.round(n*1440):null;}
@@ -23,9 +23,26 @@ function trapezeImportTools(){
     for(const [id,rows]of tripRows){const sequences=rows.map(r=>trim(r.stop_sequence)===''?NaN:Number(r.stop_sequence));if(sequences.some(n=>!Number.isInteger(n)||n<0)||new Set(sequences).size!==sequences.length){issues.push({code:'INVALID_SEQUENCE',subject:id,detail:'Missing, duplicate or malformed stop_sequence; endpoints not inferred.'});continue;}const sorted=rows.map((r,i)=>({r,n:sequences[i]})).sort((a,b)=>a.n-b.n).map(x=>x.r),first=sorted[0],last=sorted[sorted.length-1];item(str(first.stop_id)).starts.add(id);item(str(last.stop_id)).ends.add(id);for(const r of sorted.slice(1,-1))item(str(r.stop_id)).intermediate++;endpoints.push({trip:id,first:str(first.stop_id),last:str(last.stop_id),start:time(first.departure_time||first.arrival_time),end:time(last.arrival_time||last.departure_time)});}
     return {stops,stats:[...stats.values()].map(v=>({...v,trips:[...v.trips],starts:[...v.starts],ends:[...v.ends]})),endpoints,trips:trips.map(t=>({trip_id:t.trip_id,block_id:t.block_id,service_id:t.service_id})),issues,hasFrequencies:Boolean(tables.frequencies?.rows?.length),timepointKnown:(tables.times?.headers||tables.stop_times?.headers||[]).includes('timepoint')};
   }
+  // User-provided deadhead.oir, embedded byte-for-byte for offline HTML reports.
+  function deadheadImportScript(){return Uint8Array.from(atob('I19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18NCiMNCiMgTW9kdWxlOiBmaWxlc1xvaXJcZGVhZGhlYWQub2lyDQojDQojIENvcHlyaWdodCAoYykgMjAwMSwgR2lybyBpbmMuDQojDQojX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fXw0KDQpsaW5lIGRlYWRoZWFkX3ZlcnNpb24NCiAge2tleXdvcmQgZGVhZGhlYWRfdmVyc2lvbg0KICAgb2JqZWN0IGRlYWRoZWFkX3ZlcnNpb24NCiAgIGl0ZW0gZGh2X2lkZW50aWZpZXINCiAgIGl0ZW0gZGh2X2Rlc2NyaXB0aW9uDQogICBpdGVtIGRodl9maXJzdF92YXJpYXRpb25fbmFtZQ0KICAgaXRlbSBkaHZfc2Vjb25kX3ZhcmlhdGlvbl9uYW1lDQogICBpdGVtIGRodl90aGlyZF92YXJpYXRpb25fbmFtZQ0KICAgaXRlbSBkaHZfYmFzZV92YXJpYXRpb25fc3BlZWRfcGF0dGVybg0KICAgaXRlbSBkaHZfZmlyc3RfdmFyaWF0aW9uX3NwZWVkX3BhdHRlcm4NCiAgIGl0ZW0gZGh2X3NlY29uZF92YXJpYXRpb25fc3BlZWRfcGF0dGVybg0KICAgaXRlbSBkaHZfdGhpcmRfdmFyaWF0aW9uX3NwZWVkX3BhdHRlcm4NCiAgIGl0ZW0gZGh2X293bmVyDQogICBpdGVtIGRodl9wdWJsaWNfYWNjZXNzDQogICBpdGVtIGRodl9kYXRhX2dyb3VwDQogICBsaW5lIGRlYWRoZWFkX3ZlcnNpb25faW50ZXJ2YWwNCiAgICAgIHsNCiAgICAgIGtleXdvcmQgZGVhZGhlYWRfdmVyc2lvbl9pbnRlcnZhbA0KICAgICAgb2JqZWN0IGRlYWRoZWFkX3ZlcnNpb25faW50ZXJ2YWwNCiAgICAgIGl0ZW0gZHR2aW50X3R5cGUNCiAgICAgIGl0ZW0gZHR2aW50X3ZhcmlhdGlvbg0KICAgICAgaXRlbSBkdHZpbnRfc3RhcnRfdGltZQ0KICAgICAgaXRlbSBkdHZpbnRfZW5kX3RpbWUNCiAgICAgIH0NCiAgfQ0KbGluZSBkZWFkaGVhZA0KICB7a2V5d29yZCBsaW5rZHQNCiAgIG9iamVjdCBsaW5rZHQNCiAgIGl0ZW0gbGlua2R0X2R0X3ZlcnNpb24NCiAgIGl0ZW0gbGlua2R0X3N0YXJ0X3BsYWNlDQogICBpdGVtIGxpbmtkdF9lbmRfcGxhY2UNCiAgIGl0ZW0gbGlua2R0X3ZlaGljbGVfZ3JvdXANCiAgIGl0ZW0gbGlua2R0X2Jhc2VfZHVyYXRpb24NCiAgIGl0ZW0gbGlua2R0X2Jhc2VfZGlzdGFuY2UNCiAgIGl0ZW0gbGlua2R0X2Jhc2VfY2FsY19tZXRob2QNCiAgIGl0ZW0gbGlua2R0X2Jhc2Vfc3BlZWRfcGF0dGVybg0KICAgaXRlbSBsaW5rZHRfZmlyc3RfdmFyX2R1cmF0aW9uDQogICBpdGVtIGxpbmtkdF9maXJzdF92YXJfZGlzdGFuY2UNCiAgIGl0ZW0gbGlua2R0X2ZpcnN0X3Zhcl9jYWxjX21ldGhvZA0KICAgaXRlbSBsaW5rZHRfZmlyc3RfdmFyX3NwZWVkX3BhdHRlcm4NCiAgIGl0ZW0gbGlua2R0X3NlY29uZF92YXJfZHVyYXRpb24NCiAgIGl0ZW0gbGlua2R0X3NlY29uZF92YXJfZGlzdGFuY2UNCiAgIGl0ZW0gbGlua2R0X3NlY29uZF92YXJfY2FsY19tZXRob2QNCiAgIGl0ZW0gbGlua2R0X3NlY29uZF92YXJfc3BlZWRfcGF0dGVybg0KICAgaXRlbSBsaW5rZHRfdGhpcmRfdmFyX2R1cmF0aW9uDQogICBpdGVtIGxpbmtkdF90aGlyZF92YXJfZGlzdGFuY2UNCiAgIGl0ZW0gbGlua2R0X3RoaXJkX3Zhcl9jYWxjX21ldGhvZA0KICAgaXRlbSBsaW5rZHRfdGhpcmRfdmFyX3NwZWVkX3BhdHRlcm4NCiAgIGl0ZW0gbGlua2R0X3JvdXRpbmdfaW5zdHJ1Y3Rpb25zDQogIH0NCg=='),c=>c.charCodeAt(0));}
+  function correctedStops(stops,settings){const overrides=config(settings).coordinateOverrides||[];return stops.map(s=>{const out={...s};for(const o of overrides)if(str(s.stop_id)===o.stopId&&['stop_lat','stop_lon'].includes(o.field)&&str(s[o.field])===o.before)out[o.field]=o.after;return out;});}
+  function coordinateHypotheses(input,settings,model){
+    const stops=correctedStops((input.facts||gtfsFacts(input.tables||{})).stops,settings),checks=model.coordinateChecks||[];
+    const groups=new Map();
+    for(const x of checks){const raw=str(x.original).trim().replace(',','.'),value=Number(raw);if(!Number.isFinite(value)||!value)continue;
+      const magnitude=Math.floor(Math.log10(Math.abs(value))),sign=Math.sign(value),prefix=raw.replace(/^[-+]/,'').slice(0,2);
+      const k=JSON.stringify([x.field,magnitude,sign,prefix]);if(!groups.has(k))groups.set(k,{field:x.field,magnitude,sign,prefix,items:[]});
+      const group=groups.get(k);if(!group.items.some(i=>i.stopId===x.stopId))group.items.push({stopId:x.stopId,description:x.description,before:x.original,lat:stops.find(s=>str(s.stop_id)===x.stopId)?.stop_lat,lon:stops.find(s=>str(s.stop_id)===x.stopId)?.stop_lon});
+    }
+    return [...groups.values()].map(g=>{const limit=g.field==='stop_lat'?90:180;const rules=[];
+      for(let power=-6;power<=6;power++){if(!power)continue;rules.push({id:'scale:'+power,label:'×10^'+power,apply:v=>Number(str(v).replace(',','.'))*10**power});}
+      if(g.prefix.length===2&&g.prefix[0]===g.prefix[1]&&/^[0-9]{2}$/.test(g.prefix))rules.push({id:'duplicate-leading-digit',label:'Remove repeated first digit',apply:v=>{const raw=str(v).trim().replace(',','.');return Number(raw.replace(/^([+-]?)([0-9])\2/,'$1$2'));}});
+      return {...g,options:rules.map(r=>({id:r.id,label:r.label,changes:g.items.map(i=>({...i,field:g.field,after:r.apply(i.before)}))})).filter(r=>r.changes.every(i=>Number.isFinite(i.after)&&Math.abs(i.after)<=limit&&i.after!==Number(str(i.before).replace(',','.')))).map(r=>({...r,changes:r.changes.map(i=>({...i,after:i.after.toFixed(6)}))}))};});
+  }
   function analyze(input,settings){
-    const c=config(settings),facts=input.facts||gtfsFacts(input.tables||{}),existing=input.existing||[],issues=[],warn=[],fatal=(code,subject,detail)=>issues.push({code,subject,detail}),warning=(code,subject,detail)=>warn.push({code,subject,detail});
+    const c=config(settings),facts=clone(input.facts||gtfsFacts(input.tables||{})),existing=input.existing||[],issues=[],warn=[],fatal=(code,subject,detail)=>issues.push({code,subject,detail}),warning=(code,subject,detail)=>warn.push({code,subject,detail});
     if(!c.enabled)return {enabled:false,issues:[],warnings:[],places:[],mappings:[],relations:[],timing:[],coverage:[],ready:false};
+    facts.stops=correctedStops(facts.stops,c);
     for(const issue of input.additionalIssues||[])fatal(issue.code,issue.subject,issue.detail);
     const recordsSource=records(c.sheets),nodes=new Map(),places=new Map(),byStop=new Map();
     const node=(name,description='',source='')=>{if(!nodes.has(name))nodes.set(name,{node:name,descriptions:[],sources:[]});const n=nodes.get(name);if(description&&!n.descriptions.includes(description))n.descriptions.push(description);if(source&&!n.sources.includes(source))n.sources.push(source);return n;};
@@ -40,7 +57,11 @@ function trapezeImportTools(){
     for(const n of nodes.values()){
       const manual=c.mappings[n.node],isGarage=garageSet.has(n.node);let target='',status='UNRESOLVED',confidence=0,approved=false;
       if(manual?.approved){target=str(manual.target);status='CONFIRMED_ALIAS';approved=true;confidence=1;}
-      else if(isGarage){target=str(c.garageCodes[n.node]||c.garageSuggestions[n.node]||'');status='PROPOSED_ALIAS';}
+      else if(isGarage){
+        target=str(c.garageCodes[n.node]||c.aliases[n.node]||'');
+        if(!target){const matches=existing.filter(p=>key(p.id)===key(n.node)||n.descriptions.some(d=>key(d)&&key(d)===key(p.description)));const codes=[...new Set(matches.map(p=>str(p.id)))];if(codes.length===1){target=codes[0];confidence=1;}}
+        status=target?'PROPOSED_ALIAS':'UNRESOLVED';
+      }
       else if(places.has(n.node)){target=n.node;status='EXACT';approved=true;confidence=1;}
       else if(normalized.get(key(n.node))?.length===1){target=normalized.get(key(n.node))[0];status='CASE_NORMALIZED';approved=true;confidence=1;}
       else if(normalized.get(key(n.node))?.length>1){status='CONFLICT';}
@@ -48,7 +69,7 @@ function trapezeImportTools(){
       else if(/^A-/i.test(trim(n.node))&&normalized.get(key(trim(n.node).slice(2)))?.length===1){target=normalized.get(key(trim(n.node).slice(2)))[0];status='PROPOSED_ALIAS';confidence=.8;}
       else {const ranked=[...places.values(),...existing.map(p=>({code:p.id,description:p.description}))].map(p=>({code:p.code,score:Math.max(0,...n.descriptions.map(d=>similarity(d,p.description)))})).sort((a,b)=>b.score-a.score);if(ranked[0]?.score>=.45){target=ranked[0].code;status='DESCRIPTION_MATCH';confidence=ranked[0].score;}}
       if(manual&&!manual.approved){target=str(manual.target);approved=false;status='PROPOSED_ALIAS';}
-      if(approved&&!validCode(target)){status='CONFLICT';approved=false;fatal('INVALID_PLACE_CODE',n.node,'Place code must contain 1–8 letters, digits, _ or -. No truncation.');}
+      if(approved&&!validCode(target)){status='CONFLICT';approved=false;fatal('INVALID_PLACE_CODE',n.node,'Place code must contain 1–8 letters, digits, spaces, _ or -. No truncation.');}
       if(!trim(n.node)){status='CONFLICT';approved=false;}
       const m={...n,target,status,confidence,approved,garage:isGarage};mappings.push(m);
       if(!approved)fatal('MAPPING_'+status,n.node,target||'Choose a HASTUS place.');
@@ -112,7 +133,15 @@ function trapezeImportTools(){
     if(!c.sheets.some(s=>s.role==='Garage')||!c.sheets.some(s=>s.role==='Interline'))fatal('SHEETS','Matrix','Select Garage and Interline sheets.');
     for(const s of c.sheets.filter(s=>['Garage','Interline'].includes(s.role))){for(const f of fields)if(!Number.isInteger(s.mapping?.[f])||s.mapping[f]<0)fatal('COLUMN_MAPPING',s.name,f);}
     if(!recordsSource.length)fatal('EMPTY_MATRIX','Matrix','Import the Excel deadhead matrix.');
-    const buckets=new Map();for(const r of recordsSource){const a=lookup.get(r.from),b=lookup.get(r.to);if(!a?.approved||!b?.approved)continue;const pair=JSON.stringify([a.target,b.target]);if(!buckets.has(pair))buckets.set(pair,[]);buckets.get(pair).push(r);}
+    const endpointNodes=new Set(facts.stops.filter(s=>facts.stats.some(t=>t.id===str(s.stop_id)&&(t.starts.length||t.ends.length))).map(s=>str(s.stop_code)));
+    const endpointPlaces=new Set([...endpointNodes].map(n=>lookup.get(n)).filter(m=>m?.approved).map(m=>m.target));
+    const isEndpoint=n=>endpointNodes.has(n)||(lookup.get(n)?.approved&&endpointPlaces.has(lookup.get(n).target));
+    const includeRecord=r=>{const a=isEndpoint(r.from),b=isEndpoint(r.to),ga=garageSet.has(r.from),gb=garageSet.has(r.to);return (a&&b)||(ga&&b)||(a&&gb);};
+    const activeRecords=c.endpointDeadheadsOnly?recordsSource.filter(includeRecord):recordsSource;
+    const matrixScope={enabled:!!c.endpointDeadheadsOnly,includedRows:activeRecords.length,excludedRows:recordsSource.filter(r=>!activeRecords.includes(r)).map(r=>r.id),nodes:[...new Set(activeRecords.flatMap(r=>[r.from,r.to]))]};
+    if(c.endpointDeadheadsOnly&&!endpointNodes.size)fatal('NO_GTFS_ENDPOINTS','GTFS','No GTFS trip endpoints could be established; check trips and stop sequences.');
+    if(c.endpointDeadheadsOnly&&!activeRecords.length)fatal('EMPTY_FILTERED_MATRIX','Matrix','No deadhead rows match the selected trip endpoints and garages.');
+    const buckets=new Map();for(const r of activeRecords){const a=lookup.get(r.from),b=lookup.get(r.to);if(!a?.approved||!b?.approved)continue;const pair=JSON.stringify([a.target,b.target]);if(!buckets.has(pair))buckets.set(pair,[]);buckets.get(pair).push(r);}
     const relations=[];
     for(const [id,rows]of buckets){const [from,to]=JSON.parse(id),warnings=[],errors=[],add=(code)=>{if(!warnings.includes(code))warnings.push(code);};
       const valid=rows.filter(r=>r.duration!==null&&r.duration>=0&&r.start!==null&&r.end!==null&&r.start>=0&&r.end>=r.start&&r.distance!==null&&Number.isFinite(r.distance)&&r.distance>=0);
@@ -130,10 +159,11 @@ function trapezeImportTools(){
       let distance=distanceValues.length?distanceValues[0]:null;
       if(approved){base=duration(resolution.base);distance=Number(resolution.distance);for(let i=0;i<3;i++)values[i]=duration(resolution.variations?.[i]);}
       if(base===null||!Number.isInteger(base)||base<0)errors.push('BASE_REQUIRED_INTEGER_MINUTES');if(distance===null||!Number.isFinite(distance)||distance<0||approved&&trim(resolution.distance)==='')errors.push('DISTANCE_REQUIRED');if(values.some(v=>v===null||!Number.isInteger(v)||v<0))errors.push('VARIATION_REQUIRED_INTEGER_MINUTES');
-      if(warnings.some(w=>!['MINIMUM_FALLBACK','OVERLAPPING_SOURCE_PERIODS','MAPPING_COLLISION'].includes(w))&&!approved)errors.push('REVIEW_REQUIRED');
+      const autoAcceptedExtended=warnings.length===1&&warnings[0]==='EXTENDED_TIME_COVERAGE'&&errors.length===0;
+      if(warnings.some(w=>!['MINIMUM_FALLBACK','OVERLAPPING_SOURCE_PERIODS','MAPPING_COLLISION'].includes(w))&&!approved&&!autoAcceptedExtended)errors.push('REVIEW_REQUIRED');
       // Invalid raw rows may only be replaced through an explicit, documented resolution.
       if(approved){const ix=errors.indexOf('INVALID_SOURCE_VALUE');if(ix>=0)errors.splice(ix,1);}
-      const relation={id,from,to,base,baseSource,variations:values,distance,rows,warnings,errors,approved,fingerprint,resolutionNote:approved?resolution.note:''};relations.push(relation);errors.forEach(code=>fatal(code,from+' → '+to,rows.map(r=>r.id).join(', ')));warnings.forEach(code=>warning(code,from+' → '+to,approved?'Confirmed: '+resolution.note:'Review source records.'));
+      const relation={id,from,to,base,baseSource,variations:values,distance,rows,warnings,errors,approved:approved||autoAcceptedExtended,autoAcceptedExtended,fingerprint,resolutionNote:approved?resolution.note:autoAcceptedExtended?'Automatically accepted: source coverage beyond 23:59 omitted; durations within 00:00–23:59 match exactly.':''};relations.push(relation);errors.forEach(code=>fatal(code,from+' → '+to,rows.map(r=>r.id).join(', ')));warnings.forEach(code=>warning(code,from+' → '+to,approved?'Confirmed: '+resolution.note:autoAcceptedExtended?relation.resolutionNote:'Review source records.'));
     }
     const stats=new Map(facts.stats.map(s=>[s.id,s])),stopPlace=id=>lookup.get(str(byStop.get(id)?.stop_code))?.approved?lookup.get(str(byStop.get(id)?.stop_code)).target:'';
     const timing=facts.stats.filter(s=>s.timing).map(s=>({...s,stopCode:str(byStop.get(s.id)?.stop_code),description:str(byStop.get(s.id)?.stop_name),place:stopPlace(s.id),existing:existing.filter(p=>(p.stopIds||[]).includes(s.id)).map(p=>p.id).join(' / ')}));
@@ -147,20 +177,20 @@ function trapezeImportTools(){
     for(const s of facts.stats)if(!byStop.has(s.id))fatal('UNKNOWN_STOP',s.id,'Referenced by stop_times.txt but absent from physical stops.');
     const blockMovements=[],tripById=new Map(facts.trips.map(t=>[str(t.trip_id),t])),blocks=new Map();for(const e of facts.endpoints){const t=tripById.get(e.trip);if(!trim(t?.block_id)||!trim(t.service_id)||e.start===null||e.end===null||e.end<e.start)continue;const k=JSON.stringify([t.service_id,t.block_id]);if(!blocks.has(k))blocks.set(k,[]);blocks.get(k).push(e);}
     for(const [block,items]of blocks){if(facts.hasFrequencies){warning('FREQUENCY_BLOCK',block,'Frequency-based service: required movements are not inferred.');continue;}items.sort((a,b)=>a.start-b.start);if(items.some((e,i)=>i&&e.start<items[i-1].end)){warning('AMBIGUOUS_BLOCK',block,'Overlapping trips: no confirmed movement inferred.');continue;}for(let i=1;i<items.length;i++){const a=items[i-1],b=items[i],from=stopPlace(a.last),to=stopPlace(b.first);if(!from||!to||from===to)continue;const relation=relations.find(r=>r.from===from&&r.to===to);if(!relation)blockMovements.push({from,to,previousTrip:a.trip,nextTrip:b.trip,block,status:'CONFIRMED_MISSING_OPERATIONAL_LINK'});}}
-    return {enabled:true,places:[...generated.values()],stopMappings:physical.map(s=>({stop_id:str(s.stop_id),original_stop_code:str(s.stop_code),original_node:str(s.stop_code),place:stopPlace(str(s.stop_id)),status:lookup.get(str(s.stop_code))?.status||'UNRESOLVED',existing:existing.filter(p=>(p.stopIds||[]).includes(str(s.stop_id))).map(p=>p.id).join(' / '),validation:issues.some(i=>i.subject===str(s.stop_id))?'ERROR':'CHECKED'})),mappings,garageCandidates,relations,timing,coverage,blockMovements,coordinateChecks,issues,warnings:warn,records:recordsSource,ready:issues.length===0,summary:{timing:timing.length,endpoints:timing.filter(s=>s.starts.length||s.ends.length).length,covered:coverage.filter(c=>c.status==='COVERED').length,uncovered:coverage.filter(c=>c.status!=='COVERED').length,relations:relations.length,affectedTrips:new Set(coverage.filter(c=>c.status!=='COVERED').flatMap(c=>c.trips)).size}};
+    return {enabled:true,places:[...generated.values()],stopMappings:physical.map(s=>({stop_id:str(s.stop_id),original_stop_code:str(s.stop_code),original_node:str(s.stop_code),place:stopPlace(str(s.stop_id)),status:lookup.get(str(s.stop_code))?.status||'UNRESOLVED',existing:existing.filter(p=>(p.stopIds||[]).includes(str(s.stop_id))).map(p=>p.id).join(' / '),validation:issues.some(i=>i.subject===str(s.stop_id))?'ERROR':'CHECKED'})),mappings,garageCandidates,relations,timing,coverage,blockMovements,coordinateChecks,matrixScope,issues,warnings:warn,records:recordsSource,ready:issues.length===0,summary:{timing:timing.length,endpoints:timing.filter(s=>s.starts.length||s.ends.length).length,covered:coverage.filter(c=>c.status==='COVERED').length,uncovered:coverage.filter(c=>c.status!=='COVERED').length,relations:relations.length,affectedTrips:new Set(coverage.filter(c=>c.status!=='COVERED').flatMap(c=>c.trips)).size}};
   }
   // These checks concern GTFS output only; all mapping and matrix errors remain blocking.
   function intermediateReview(model){
-    const nodes=model.mappings.filter(m=>!m.approved&&!m.garage&&m.tripUsage?.intermediate&&!m.tripUsage.start&&!m.tripUsage.end&&model.timing.some(t=>t.stopCode===m.node));
+    const nodes=model.mappings.filter(m=>!m.approved&&!m.garage&&(!model.matrixScope?.enabled||model.matrixScope.nodes.includes(m.node))&&m.tripUsage?.intermediate&&!m.tripUsage.start&&!m.tripUsage.end&&model.timing.some(t=>t.stopCode===m.node));
     const names=new Set(nodes.map(m=>m.node));
     return {nodes:nodes.map(m=>m.node),omittedRecords:model.records.filter(r=>names.has(r.from)||names.has(r.to)).map(r=>r.id)};
   }
-  function deadheadIssues(model){const gtfsOnly=new Set(['PLACE_COORDINATES','EXISTING_ASSIGNMENT','STOP_PLACE_ID_COLLISION','TIMEPOINT_FIELD','UNKNOWN_STOP']);const optional=new Set(intermediateReview(model).nodes);return model.issues.filter(i=>!gtfsOnly.has(i.code)&&!(i.code.startsWith('MAPPING_')&&optional.has(i.subject)));}
+  function deadheadIssues(model){const gtfsOnly=new Set(['PLACE_COORDINATES','EXISTING_ASSIGNMENT','STOP_PLACE_ID_COLLISION','TIMEPOINT_FIELD','UNKNOWN_STOP']);const optional=new Set(intermediateReview(model).nodes);return model.issues.filter(i=>!(model.matrixScope?.enabled&&(i.code.startsWith('MAPPING_')||['INVALID_PLACE_CODE','NODE_ABSENT_GTFS'].includes(i.code))&&!model.matrixScope.nodes.includes(i.subject))&&!gtfsOnly.has(i.code)&&!(i.code.startsWith('MAPPING_')&&optional.has(i.subject)));}
   function csv(headers,rows){const cell=v=>'"'+str(typeof v==='object'?JSON.stringify(v):v).replace(/"/g,'""')+'"';return '\ufeff'+[headers.map(cell).join(';'),...rows.map(row=>headers.map(h=>cell(row[h])).join(';'))].join('\r\n');}
   function exportTxt(model,settings,confirmation=null){if(model.enabled){const review=intermediateReview(model);if(review.nodes.length&&confirmation!==JSON.stringify(review))throw Error('Confirm intermediate timing-point exclusions before export.');}if(!model.enabled||!model.relations.length||deadheadIssues(model).length)throw Error('Trapeze: resolve deadhead errors before matrix export.');const c=config(settings),clock=v=>{const m=time(v);if(m===null||m<0||m>1439||!Number.isInteger(m))throw Error('HASTUS time must be within 00:00–23:59');const h=Math.floor(m/60);return (h%12||12)+String(m%60).padStart(2,'0')+(h<12?'a':'p');};if(/[;\r\n]/.test(c.versionDescription))throw Error('Invalid version description');
     const header=['deadhead_version',c.version,c.versionDescription,...c.periods.map(p=>p.name),'','','','','CSCHED','0',''].join(';'),lines=[header];c.periods.forEach((p,i)=>{if(!trim(p.name)||/[;\r\n]/.test(p.name))throw Error('Invalid variation name');ranges(p).forEach(r=>lines.push(['deadhead_version_interval','1',i+1,clock(r.start),clock(r.end)].join(';')));});
     for(const r of model.relations){const fields=Array(22).fill('');fields[0]='linkdt';fields[1]=c.version;fields[2]=r.from;fields[3]=r.to;for(let v=0;v<4;v++){fields[5+4*v]=str(v===0?r.base:r.variations[v-1]);fields[6+4*v]=str(r.distance);fields[7+4*v]='2';}lines.push(fields.join(';'));}return lines.join('\r\n')+'\r\n';
   }
-  return {defaults,config,ranges,validCode,time,duration,detect,fields,records,gtfsFacts,analyze,deadheadIssues,intermediateReview,csv,exportTxt};
+  return {defaults,config,ranges,validCode,time,duration,detect,fields,records,gtfsFacts,analyze,deadheadImportScript,coordinateHypotheses,correctedStops,deadheadIssues,intermediateReview,csv,exportTxt};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=trapezeImportTools;

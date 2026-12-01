@@ -1,6 +1,13 @@
 # Notes de version
 
-## v16.0 — mise à jour du 26 novembre 2026
+## v16.0 — mise à jour du 1er décembre 2026
+
+- Espace de travail en tête du parcours ; retrait du panneau « projet de préparation ».
+- Outil Trapeze Deadhead replié par défaut : catalogue, garages modifiables, Time period et Deadhead links réunis. Filtre des liaisons entre extrémités de voyages GTFS et garages.
+- Codes de garages issus des imports ou du projet, sans correspondances OmniRide imposées. Codes HASTUS acceptant espaces, tirets et underscores.
+- Validation groupée des périodes en un clic, explication facultative, motifs explicites et journal. Dépassements de 23:59 acceptés automatiquement lorsqu’ils constituent le seul écart.
+- Lat/long validation dans les conflits : aperçu des hypothèses sur carte, application aux coordonnées similaires sélectionnées, journal avant/après et annulation. Recalculer les regroupements pour actualiser les cartes.
+- Package de matrice HASTUS ZIP contenant les données TXT et le script deadhead.oir fourni. Le rapport Trapeze embarque désormais les sources GTFS chargées.
 
 - Espace de travail en première étape ; imports ZIP et dossier côte à côte et entrée Trapeze plus visible.
 - Filtres Excel et recherche dans les listes Trapeze ; confirmation des correspondances directement dans les conflits, y compris dans le rapport HTML. Bouton vert après validation.

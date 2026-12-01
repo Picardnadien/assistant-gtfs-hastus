@@ -15,7 +15,7 @@ i=fixture();i.tables.stops.rows[0].stop_code='';assert(errors(i).includes('MISSI
 i=fixture();i.tables.stops.rows[0].stop_code='LONGERTHAN8';assert(errors(i).includes('INVALID_PLACE_CODE'));
 i=fixture();i.tables.times.rows[0].stop_sequence='bad';assert(tools.analyze(i,c).warnings.some(w=>w.code==='INVALID_SEQUENCE'));assert.equal(tools.analyze(i,c).summary.endpoints,0);
 let cfg=settings();cfg.sheets[1].rows.push(row('A-Alpha','Beta'));let a=tools.analyze(input,cfg);assert.equal(a.mappings.find(n=>n.node==='A-Alpha').status,'PROPOSED_ALIAS');assert(!a.ready);cfg.mappings['A-Alpha']={target:'Alpha',approved:true};a=tools.analyze(input,cfg);assert.equal(a.mappings.find(n=>n.node==='A-Alpha').status,'CONFIRMED_ALIAS');assert(a.relations.some(r=>r.warnings.includes('MAPPING_COLLISION')));
-cfg=settings();cfg.sheets[0].rows.push(row('WGarag21','Alpha'),row('PRTC Gar','Beta'));a=tools.analyze(input,cfg);assert.equal(a.mappings.filter(m=>m.garage).length,0);cfg.garages=['WGarag21','PRTC Gar'];a=tools.analyze(input,cfg);assert.equal(a.mappings.find(m=>m.node==='WGarag21').target,'GARMAN');cfg.mappings.WGarag21={target:'GARMAN',approved:true};cfg.mappings['PRTC Gar']={target:'GARWOO',approved:true};a=tools.analyze(input,cfg);assert(a.ready,JSON.stringify(a.issues));assert(a.places.find(p=>p.code==='GARMAN').garage);assert.equal(a.stopMappings.length,3);assert.deepEqual(tools.config(JSON.parse(JSON.stringify(cfg))),cfg);
+cfg=settings();cfg.sheets[0].rows.push(row('WGarag21','Alpha'),row('PRTC Gar','Beta'));a=tools.analyze(input,cfg);assert.equal(a.mappings.filter(m=>m.garage).length,0);cfg.garages=['WGarag21','PRTC Gar'];a=tools.analyze(input,cfg);assert.equal(a.mappings.find(m=>m.node==='WGarag21').target,'');cfg.mappings.WGarag21={target:'GARMAN',approved:true};cfg.mappings['PRTC Gar']={target:'GARWOO',approved:true};a=tools.analyze(input,cfg);assert(a.ready,JSON.stringify(a.issues));assert(a.places.find(p=>p.code==='GARMAN').garage);assert.equal(a.stopMappings.length,3);assert.deepEqual(tools.config(JSON.parse(JSON.stringify(cfg))),cfg);
 cfg=settings();cfg.sheets[1].rows=[headers,row('Beta','Alpha','05:00','07:30',15),row('Beta','Alpha','16:01','23:59',20)];a=tools.analyze(input,cfg);let r=a.relations.find(r=>r.from==='Beta');assert.equal(r.base,15);assert.equal(r.baseSource,'MINIMUM_FALLBACK');assert(r.errors.includes('REVIEW_REQUIRED'));assert.throws(()=>tools.exportTxt(a,cfg));
 cfg.relations[r.id]={base:15,variations:[15,20,20],distance:3,note:'Reviewed source gaps',approved:true,fingerprint:r.fingerprint};a=tools.analyze(input,cfg);assert(a.ready);cfg.periods[0].end='08:00';assert(!tools.analyze(input,cfg).ready,'changing periods invalidates confirmation');
 cfg=settings();cfg.sheets[1].rows.push(row('Beta','Alpha','00:00','36:00',30));a=tools.analyze(input,cfg);r=a.relations.find(r=>r.from==='Beta');for(const w of ['EXTENDED_TIME_COVERAGE','OVERLAPPING_SOURCE_PERIODS','CONFLICTING_DURATIONS','CONFLICTING_BASES'])assert(r.warnings.includes(w));assert(!a.ready);
@@ -99,4 +99,68 @@ console.log('PASS node trip usage aggregation, mixed roles and non-TP endpoint')
  assert.equal(result.coordinateChecks.length,2);assert.deepEqual(source,before);
  const small=fixture();small.tables.stops.rows[0].stop_lon='-0.75';assert.equal(tools.analyze(small,config).coordinateChecks.length,0);
  console.log('PASS network-relative decimal shifts in valid ranges, unchanged source, small network abstention');
+}
+{
+ const source=fixture(),config=settings();source.tables.stops.rows[2].stop_code='Middle';
+ config.endpointDeadheadsOnly=true;config.garages=['Depot'];config.mappings.Depot={target:'DEPOT',approved:true};
+ config.sheets[0].rows.push(row('Depot','Alpha'),row('Beta','Depot'),row('Depot','Depot'),row('Depot','Middle'));
+ config.sheets[1].rows.push(row('Middle','Beta'),row('Unknown','Beta'));
+ const result=tools.analyze(source,config);
+ assert.equal(result.matrixScope.includedRows,4);assert.equal(result.matrixScope.excludedRows.length,4);
+ assert.equal(tools.deadheadIssues(result).length,0);
+ const output=tools.exportTxt(result,config);assert.equal(output.split('\r\n').filter(l=>l.startsWith('linkdt;')).length,4);
+ assert(!output.includes(';Middle;'));assert(!output.includes(';DEPOT;DEPOT;'));
+ assert(output.includes(';DEPOT;Alpha;'));assert(output.includes(';Beta;DEPOT;'));
+ assert.equal(tools.config(JSON.parse(JSON.stringify(config))).endpointDeadheadsOnly,true);
+ source.tables.times.rows=[];assert.throws(()=>tools.exportTxt(tools.analyze(source,config),config));
+ console.log('PASS endpoint filter: endpoint pairs, both garage directions, excluded intermediate/unknown/garage pairs, persistence and empty GTFS guard');
+}
+
+{
+ const cfg=settings();cfg.garages=['Depot'];cfg.sheets[0].rows.push(row('Depot','Alpha'));
+ cfg.garageSuggestions={Depot:'OLD'};
+ assert.equal(tools.config(cfg).garageSuggestions,undefined);
+ const source=fixture();assert.equal(tools.analyze(source,cfg).mappings.find(m=>m.node==='Depot').target,'');
+ source.existing=[{id:'GAR1',description:'Depot terminal',stopIds:[]}];
+ let m=tools.analyze(source,cfg).mappings.find(m=>m.node==='Depot');assert.equal(m.target,'GAR1');assert(!m.approved);
+ source.existing.push({id:'GAR2',description:'Depot terminal',stopIds:[]});
+ assert.equal(tools.analyze(source,cfg).mappings.find(m=>m.node==='Depot').target,'');
+ cfg.mappings.Depot={target:'MANUAL',approved:true};const saved=tools.config(JSON.parse(JSON.stringify(cfg)));
+ assert.equal(tools.analyze(source,saved).mappings.find(m=>m.node==='Depot').target,'MANUAL');
+ assert.deepEqual(tools.defaults().mappings,{});
+ console.log('PASS project-only garage codes, legacy suggestions discarded, imported matches require confirmation, ambiguity and persistence');
+}
+{
+ const config=settings();config.sheets[1].rows=[headers,row('Beta','Alpha','00:00','36:00',10)];
+ let result=tools.analyze(fixture(),config),relation=result.relations.find(r=>r.from==='Beta');
+ assert(relation.autoAcceptedExtended);assert(relation.approved);assert.equal(relation.errors.length,0);assert(relation.resolutionNote.includes('Automatically accepted'));
+ assert(tools.exportTxt(result,config).includes('linkdt;'));
+ config.sheets[1].rows.push(row('Beta','Alpha','05:00','07:00',20));
+ result=tools.analyze(fixture(),config);relation=result.relations.find(r=>r.from==='Beta');
+ assert(!relation.autoAcceptedExtended);assert(relation.errors.includes('REVIEW_REQUIRED'));
+ console.log('PASS automatic extended-hours-only approval; conflicting durations still require review');
+}
+{
+ const source=fixture(),config=settings();const original=copy(source.tables.stops.rows);
+ config.coordinateOverrides=[{stopId:'001',field:'stop_lat',before:'45',after:'45.1'}];
+ assert.equal(tools.correctedStops(original,config)[0].stop_lat,'45.1');assert.equal(original[0].stop_lat,'45');
+ const revised=copy(original);revised[0].stop_lat='46';assert.equal(tools.correctedStops(revised,config)[0].stop_lat,'46');
+ config.coordinateOverrides=[];assert.deepEqual(tools.correctedStops(original,config),original);
+ console.log('PASS coordinate correction, source preservation, stale override ignored and undo');
+}
+{
+ const source=fixture(),config=settings();source.tables.stops.rows[0].stop_lat='338.123456';source.tables.stops.rows[1].stop_lat='338.234567';
+ const model=tools.analyze(source,config),groups=tools.coordinateHypotheses(source,config,model),g=groups.find(g=>g.field==='stop_lat');
+ assert.equal(g.items.length,2);assert(g.options.some(o=>o.id==='scale:-1'));assert(g.options.some(o=>o.id==='scale:-2'));
+ const removal=g.options.find(o=>o.id==='duplicate-leading-digit');assert.equal(removal.changes[0].after,'38.123456');
+ assert(!g.items.some(i=>i.stopId==='003'));assert.equal(source.tables.stops.rows[0].stop_lat,'338.123456');
+ config.coordinateOverrides=removal.changes.map(x=>({stopId:x.stopId,field:x.field,before:x.before,after:x.after}));
+ assert.equal(tools.correctedStops(source.tables.stops.rows,config)[0].stop_lat,'38.123456');
+ assert.equal(tools.coordinateHypotheses(source,config,tools.analyze(source,config)).length,0);
+ console.log('PASS coordinate hypotheses: multiple decimal shifts, explicit duplicate-digit rule, similar flagged rows only and applied overrides');
+}
+{
+ for(const code of ['OMNI Lot','GAR_1','GAR-1']){assert(tools.validCode(code));const cfg=settings();cfg.mappings.Alpha={target:code,approved:true};const result=tools.analyze(fixture(),cfg);assert(!result.issues.some(i=>i.code==='INVALID_PLACE_CODE'));assert(tools.exportTxt(result,cfg).includes(';'+code+';'));}
+ for(const code of ['','   ','TOO LONG CODE','A;B','A\nB'])assert(!tools.validCode(code));
+ console.log('PASS HASTUS space/underscore/hyphen codes, native export and invalid-code guards');
 }

@@ -5,7 +5,7 @@ function reportEditorEngine(data, edits, serializeOutput = true, withCompleteGtf
   const errors = [], key = value => String(value ?? '').trim().toUpperCase();
   const codes = new Set(), sourceIds = new Set(), targets = new Map();
   const maxLength = Number(data.placeCodeMaxLength) === 8 ? 8 : 6;
-  const codePattern = new RegExp(data.trapeze?.config?.enabled?`^[A-Za-z0-9_-]{1,8}$`:`^[A-Za-z0-9]{1,${maxLength}}$`);
+  const codePattern = new RegExp(data.trapeze?.config?.enabled?`^[A-Za-z0-9 _-]{1,8}$`:`^[A-Za-z0-9]{1,${maxLength}}$`);
   for (const place of places) {
     place.code = String(place.code ?? '').trim();
     place.description = String(place.description ?? '').trim();
@@ -19,7 +19,7 @@ function reportEditorEngine(data, edits, serializeOutput = true, withCompleteGtf
     targets.set(place.key, place.code === place.originalCode && place.exportId ? place.exportId : place.code);
   }
   if (!data.gtfs) return {errors: [...new Set(errors)], places, assignments};
-  const rows = data.gtfs.stops.rows, byId = new Map(rows.map(row => [row.stop_id, row]));
+  const rows = data.gtfs.stops.rows.map(source=>{const row={...source};for(const o of data.trapeze?.config?.coordinateOverrides||[])if(String(source.stop_id)===o.stopId&&['stop_lat','stop_lon'].includes(o.field)&&String(source[o.field])===o.before)row[o.field]=o.after;return row;}), byId = new Map(rows.map(row => [row.stop_id, row]));
   const targetKeys = new Set();
   for (const place of places) {
     const target = targets.get(place.key), source = byId.get(place.exportId);
@@ -537,7 +537,7 @@ function placeReportEditorRuntime() {
   const dataNode = document.getElementById('report-data'), data = JSON.parse(dataNode.textContent);
   const en = data.language === 'en', t = data.editor;
   const maxLength = Number(data.placeCodeMaxLength) === 8 ? 8 : 6;
-  const codePattern = new RegExp(data.trapeze?.config?.enabled?`^[A-Za-z0-9_-]{1,8}$`:`^[A-Za-z0-9]{1,${maxLength}}$`);
+  const codePattern = new RegExp(data.trapeze?.config?.enabled?`^[A-Za-z0-9 _-]{1,8}$`:`^[A-Za-z0-9]{1,${maxLength}}$`);
   const message = (fr, english) => en ? english : fr;
   const packageTools = reportPackageTools(), packageAvailability = packageTools.availability(data);
   Object.assign(t, {
@@ -662,7 +662,7 @@ function placeReportEditorRuntime() {
     const zipButton = document.getElementById('download-client-package');
     if (zipButton) zipButton.disabled = corrected.errors.length > 0 || !packageAvailability.ready;
     const packageStatus = document.getElementById('client-package-status');
-    if (packageStatus) packageStatus.textContent = packageAvailability.ready ? message('Le ZIP contient le rapport corrigé, son compte rendu et le GTFS complet.', 'The ZIP includes the edited report, change summary and complete GTFS.') : t.incompleteGtfs + ' ' + packageAvailability.missing.join(', ');
+    if (packageStatus) packageStatus.textContent = packageAvailability.ready ? (corrected.errors.length?message('GTFS complet présent dans le rapport. Export ZIP en attente des validations indiquées ci-dessous.','Complete GTFS is included in this report. ZIP export is pending the validations listed below.'):message('Le ZIP contient le rapport corrigé, son compte rendu et le GTFS complet.', 'The ZIP includes the edited report, change summary and complete GTFS.')) : t.incompleteGtfs + ' ' + packageAvailability.missing.join(', ');
     for (const [key, card] of cardByKey) {
       const place = currentPlace(key), input = card.querySelector('[data-place-code]');
       const invalid = !codePattern.test(place.code) || edits.places.some(p => p.key !== key && norm(p.code) === norm(place.code));
@@ -908,7 +908,7 @@ function placeReportEditorRuntime() {
         {name:'GTFS_finalise.zip',bytes:gtfsZip},
         ...(data.trapeze?.config?.enabled?trapezeExportFiles(trapezeReportState().input,trapezeReportState().config):[]),
         {name:en?'changes.json':'modifications.json',text:JSON.stringify({savedAt,...summary,placeApprovals},null,2)},
-        {name:en?'READ_ME.txt':'LIRE_MOI.txt',text:message('Retour client : ouvrir le rapport HTML pour consulter le compte rendu avant/après en première page. Après revue, utiliser GTFS_finalise.zip pour votre procédure d’import HASTUS. Les horaires et les coordonnées des stops ne sont pas modifiés. Conserver le GTFS d’origine.','Client return: open the HTML report to review the before/after summary on the first page. After review, use GTFS_finalise.zip for your HASTUS import workflow. Schedules and stop coordinates are unchanged. Keep the original GTFS.')}
+        {name:en?'READ_ME.txt':'LIRE_MOI.txt',text:message('Retour client : ouvrir le rapport HTML pour consulter le compte rendu avant/après en première page. Après revue, utiliser GTFS_finalise.zip pour votre procédure d’import HASTUS. Les horaires sont conservés ; les corrections de coordonnées confirmées sont incluses. Conserver le GTFS d’origine.','Client return: open the HTML report to review the before/after summary on the first page. After review, use GTFS_finalise.zip for your HASTUS import workflow. Schedules are preserved; confirmed coordinate corrections are included. Keep the original GTFS.')}
       ],{allowPaths:true});
       download(data.filename+(en?'_client_return.zip':'_retour_client.zip'),bundle,'application/zip');
       if(!fileSaver.state.handle&&fileSaver.state.revision===revision){data.savedAt=savedAt;dirty=false;}validate();
