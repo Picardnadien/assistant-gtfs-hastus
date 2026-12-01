@@ -635,7 +635,7 @@ function placeReportEditorRuntime() {
     if(!data.trapeze?.config?.enabled||typeof trapezeImportTools!=='function')return null;
     const input=JSON.parse(JSON.stringify(data.trapeze.input)),config=JSON.parse(JSON.stringify(data.trapeze.config)),split=[];
     const nodes=new Map();
-    for(const point of data.points||[]){const source=input.facts.stops.find(s=>String(s.stop_id)===point.id);if(!source)continue;const place=currentPlace(assigned(point.id));if(!place)continue;const node=String(source.stop_code||'');if(!nodes.has(node))nodes.set(node,new Set());nodes.get(node).add(place.code);config.assignmentApprovals[point.id]=place.code;}
+    for(const point of data.points||[]){const source=input.facts.stops.find(s=>String(s.stop_id)===point.id);if(!source)continue;const placeKey=assigned(point.id);if(!placeByKey.has(placeKey))continue;const place=currentPlace(placeKey);const node=String(source.stop_code||'');if(!nodes.has(node))nodes.set(node,new Set());nodes.get(node).add(place.code);config.assignmentApprovals[point.id]=place.code;}
     for(const [node,codes]of nodes){if(codes.size===1)config.mappings[node]={target:[...codes][0],approved:true};else split.push(node);}
     for(const m of Object.values(config.mappings)){const old=data.places.find(p=>p.originalCode===m.target);if(old)m.target=currentPlace(old.key).code;}
     input.additionalIssues=split.map(node=>({code:'SPLIT_NODE_ASSIGNMENTS',subject:node,detail:'One Trapeze node assigned to multiple places; resolve before export.'}));const model=trapezeImportTools().analyze(input,config);

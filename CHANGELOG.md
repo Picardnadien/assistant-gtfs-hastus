@@ -2,6 +2,8 @@
 
 ## v16.0 — mise à jour du 1er décembre 2026
 
+- Correctif des rapports Trapeze : « conserver l’affectation actuelle » ne remplace plus les codes HASTUS par une valeur vide. Suppression des faux conflits « Invalid place code » correspondants ; les correspondances manuelles restent conservées. Régénérer les rapports existants.
+
 - Espace de travail en tête du parcours ; retrait du panneau « projet de préparation ».
 - Outil Trapeze Deadhead replié par défaut : catalogue, garages modifiables, Time period et Deadhead links réunis. Filtre des liaisons entre extrémités de voyages GTFS et garages.
 - Codes de garages issus des imports ou du projet, sans correspondances OmniRide imposées. Codes HASTUS acceptant espaces, tirets et underscores.

@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const source=fs.readFileSync('report-editor.js','utf8');
+const fn=source.slice(source.indexOf('  function trapezeReportState(){'),source.indexOf('  function refreshTrapezeReport(){'));
+const data={places:[{key:'p',originalCode:'NODE',code:'NODE'}],points:[{id:'1'}],assignments:{'1':'__keep__'},trapeze:{config:{enabled:true,mappings:{},assignmentApprovals:{}},input:{facts:{stops:[{stop_id:'1',stop_code:'NODE'}]}}}};
+let selected='__keep__';
+const ctx={data,placeByKey:new Map(data.places.map(p=>[p.key,p])),assigned:()=>selected,currentPlace:k=>({...data.places.find(p=>p.key===k)}),trapezeImportTools:()=>({analyze:()=>({})})};
+vm.createContext(ctx);vm.runInContext(fn,ctx);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.trapezeReportState().config.mappings)),{});
+selected='p';assert.equal(ctx.trapezeReportState().config.mappings.NODE.target,'NODE');
+data.places[0].code='RENAMED';assert.equal(ctx.trapezeReportState().config.mappings.NODE.target,'RENAMED');
+selected='__keep__';data.trapeze.config.mappings.NODE={target:'CUSTOM',approved:true};assert.equal(ctx.trapezeReportState().config.mappings.NODE.target,'CUSTOM');
+console.log('Trapeze report mapping: keep, explicit assignment, rename, manual mapping passed');
