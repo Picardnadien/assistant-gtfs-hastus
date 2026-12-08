@@ -1,5 +1,12 @@
 /* UI copy only: never translate source data or independently generated reports. */
 const APP_ENGLISH = {
+"Retient timepoint = 1 ainsi que les valeurs vides, quelles que soient les secondes. Exclut timepoint = 0. Sans effet si le critère :00 est activé. Ne modifie le GTFS que si l’écriture de timepoint est cochée.":"Uses timepoint = 1 and blank values, regardless of seconds. Excludes timepoint = 0. Has no effect when the :00 criterion is enabled. Changes the GTFS only when writing timepoint is enabled.",
+"Retient les passages dont l’arrivée ou le départ se termine par :00 secondes (ex. 08:15:00). Ignore la colonne timepoint et prend priorité sur l’option « timepoint vide ». Ne modifie le GTFS que si l’écriture de timepoint est cochée.":"Uses passages whose arrival or departure ends in :00 seconds (e.g. 08:15:00). Ignores the timepoint column and takes priority over the blank-timepoint option. Changes the GTFS only when writing timepoint is enabled.",
+"Remplacer les stop_id par les stop_code (puis appliquer les zéros et le préfixe)":"Use stop_code as stop_id (then apply padding and prefix)",
+"Les stations parentes conservent leur identifiant de base. Les codes manquants ou dupliqués bloquent le remplacement. Les sources restent intactes.":"Parent stations keep their base ID. Missing or duplicate codes prevent replacement. Source files remain unchanged.",
+"Déduire les points horaires des heures à secondes :00":"Identify timing points from times ending in :00 seconds",
+"Écrire les points horaires retenus dans le GTFS exporté (timepoint = 1 ou 0)":"Write selected timing points to the exported GTFS (timepoint = 1 or 0)",
+"Le critère :00 remplace la lecture de timepoint pour l’analyse. Sans écriture cochée, la colonne source reste inchangée ; les horaires utilisent quand même les critères sélectionnés.":"The :00 criterion overrides timepoint for analysis. Unless writing is enabled, the source column stays unchanged; timetables still use the selected criteria.",
   'Gestion des stops':'Stop management',
   'Options appliquées aux exports ; les données sources restent intactes.':'Options apply to exports; source data stays intact.',
   'Préfixer les Stop ID avec une lettre':'Prefix Stop IDs with a letter',

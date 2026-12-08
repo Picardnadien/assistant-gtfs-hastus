@@ -1,5 +1,14 @@
 # Notes de version
 
+## v16.1 — 8 décembre 2026
+
+- Remplacement optionnel des stop_id par les stop_code, avec aperçu, zéros et préfixe. Références GTFS mises à jour ; codes manquants ou dupliqués détectés. Remplacement et zéros désactivés par défaut.
+- Points horaires : critère des secondes :00, prise en compte des timepoint vides et infobulles explicatives. Écriture de timepoint dans les exports facultative, désactivée par défaut.
+- Horaires et pamphlets alignés sur les critères de points horaires sélectionnés, même sans réécriture du GTFS.
+- Stations parentes conservées dans stops.txt ; aucun marqueur TEST ajouté aux descriptions. Sources préservées et choix enregistrés dans le workspace.
+
+Régénérez les rapports HTML pour bénéficier des corrections. La v16.0 est archivée à son dernier état publié.
+
 ## v16.0 — mise à jour du 1er décembre 2026
 
 - Correctif des rapports Trapeze : « conserver l’affectation actuelle » ne remplace plus les codes HASTUS par une valeur vide. Suppression des faux conflits « Invalid place code » correspondants ; les correspondances manuelles restent conservées. Régénérer les rapports existants.

@@ -31,7 +31,8 @@ function reportNetworkTools() {
     const calendarValid=(calendar.headers.length&&['service_id',...weekday,'start_date','end_date'].every(h=>calendar.headers.includes(h)))||(exceptions.headers.length&&['service_id','date','exception_type'].every(h=>exceptions.headers.includes(h)));
     function services(day){const d=date(day),active=new Set();if(!d)return active;const key=day.replaceAll('-','');for(const row of calendar.rows)if(row.start_date<=key&&row.end_date>=key&&row[weekday[d.getUTCDay()]]==='1')active.add(row.service_id);for(const row of exceptions.rows)if(row.date===key){if(row.exception_type==='1')active.add(row.service_id);if(row.exception_type==='2')active.delete(row.service_id);}return active;}
     const hasTP=times.headers.includes('timepoint'),explicitTP=Array.isArray(data.networkTimingPointIds)?new Set(data.networkTimingPointIds):null;
-    const isTiming=row=>explicitTP?explicitTP.has(row.stop_id):hasTP?row.timepoint==='1':/\d+:\d{2}:00$/.test(row.arrival_time||row.departure_time||'');
+    const zero=row=>/\d+:\d{2}:00$/.test(row.arrival_time||'')||/\d+:\d{2}:00$/.test(row.departure_time||'');
+    const isTiming=row=>explicitTP?explicitTP.has(row.stop_id):data.networkZeroSecondTimepoints?zero(row):hasTP?(row.timepoint==='1'||(data.networkBlankTimepoints&&!String(row.timepoint||'').trim())):zero(row);
     function schedules(day,routeId='',direction='',onlyTiming=true){
       const active=services(day),patterns=new Map(),frequencies=[];let tripCount=0;
       for(const trip of trips){if(!active.has(trip.service_id)||(routeId&&trip.route_id!==routeId)||(direction!==''&&String(trip.direction_id||'?')!==direction))continue;

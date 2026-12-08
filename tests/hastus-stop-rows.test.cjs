@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const ctx=vm.createContext({window:{},document:{getElementById:()=>null}});
+vm.runInContext(fs.readFileSync('app.js','utf8').split('const decisionList=')[0],ctx);
+vm.runInContext("state.parsed.stops={rows:[{stop_id:'ORIGINAL',location_type:'1'}]};state.stopIdRemap=new Map([['ORIGINAL','S_ORIGINAL']]);",ctx);
+const csv='stop_id,location_type,parent_station,stop_name\n1,0,NEW,Stop\nNEW,1,,Place\nS_ORIGINAL,1,,Source station\n';
+const result=ctx.parseCSV(ctx.stopsForHastusExport(csv));assert.deepEqual(Array.from(result.rows,r=>r.stop_id),['1','NEW','S_ORIGINAL']);assert.equal(result.rows[0].parent_station,'NEW');
+vm.runInContext(fs.readFileSync('report-editor.js','utf8'),ctx);
+const data={parentStationTestMarker:true,places:[{key:'p',code:'NEW',originalCode:'NEW',description:'Place',generated:true,lat:45,lon:-75}],assignments:{'1':'p'},gtfs:{stops:{headers:['stop_id','location_type','parent_station','stop_name'],rows:[{stop_id:'1',location_type:'0',parent_station:''}]},times:{headers:['stop_id'],rows:[{stop_id:'1'}]}}};
+const report=ctx.reportEditorEngine(data,{places:[],assignments:{}});assert.equal(report.errors.length,0);assert.equal(ctx.parseCSV(report.stops).rows.length,2);assert.equal(ctx.parseCSV(report.stops).rows[0].parent_station,'NEW');
+assert.equal(result.rows[1].stop_name,'Place');assert.equal(result.rows[0].stop_name,'Stop');assert.equal(result.rows[2].stop_name,'Source station');assert.equal(ctx.stopsForHastusExport(ctx.stopsForHastusExport(csv)),ctx.stopsForHastusExport(csv));
+assert.equal(ctx.parseCSV(report.stops).rows[1].stop_name,'Place');
+console.log('PASS parent station rows restored and references retained');

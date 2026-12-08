@@ -56,7 +56,7 @@ async function restoreLatestWorkspace(canRestore=()=>state.workspace.mode==="non
 function baseFileName(name){return String(name||"").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g,"_")||"fichier.txt";}
 async function writeWorkspaceFile(directory,name,content){const fileHandle=await directory.getFileHandle(baseFileName(name),{create:true}),writer=await fileHandle.createWritable();try{await writer.write(content);await writer.close();}catch(error){try{await writer.abort();}catch{}throw error;}}
 async function workspacePermission(handle,request=false){if(!handle)return false;const options={mode:"readwrite"};if(await handle.queryPermission(options)==="granted")return true;return request&&(await handle.requestPermission(options))==="granted";}
-function workspaceSnapshot(){if(state.mode==="geographic"&&state.geographicReady)captureGeographicState();return {studioProject:state.studioProject||null,studioNavigation:state.studioNavigation||null,trapeze:state.trapeze||null,placeRenameHistory:state.placeRenameHistory||[],version:9,savedAt:new Date().toISOString(),mode:state.mode,workflow:state.workflow||state.mode,analysisJourney,associationManual:state.associationManual,existingClientDefaultsApplied:state.existingClientDefaultsApplied,hastusCorrections:state.hastusCorrections,networkStopSource:$("network-stop-source")?.value||"gtfs",geographicClientType:state.geographicClientType,geographicInputSource:state.geographicInputSource,geographicReady:state.geographicReady,geographicCache:state.geographicCache,files:state.files,parsed:state.parsed,originalEntries:state.originalEntries,mapping:state.mapping,decisions:state.decisions,groups:state.groups,routeMaps:state.routeMaps,places:state.places,gtfsStops:state.gtfsStops,timingPointSource:state.timingPointSource,timingPointIds:[...state.timingPointIds],variantStopIds:[...state.variantStopIds],endpointStopIds:[...state.endpointStopIds],unusedPlaceStops:state.unusedPlaceStops,groupingCandidates:state.groupingCandidates,referenceAnomalies:state.referenceAnomalies,timingSourceStats:state.timingSourceStats,clientLogo:state.clientLogo,workingStops:state.workingStops,workingParentStations:state.workingParentStations,collisions:state.collisions,stopIdRemap:[...state.stopIdRemap],associationKey:state.associationKey,mapDisplay:state.mapDisplay,mapLabelMode:state.mapLabelMode,timepointFallback:state.timepointFallback,settings:{associationKey:$("association-key")?.value||state.associationKey,radius:Number($("radius")?.value??200),blankTimepoints:Boolean($("blank-timepoints")?.checked),smartRadius:Boolean($("smart-radius")?.checked),renumberStopIds:Boolean($("renumber-stop-ids")?.checked),renumberStopIdStart:Number($("renumber-stop-id-start")?.value||100001),allowExistingReassignment:Boolean($("allow-existing-reassignment")?.checked),reviewExistingPlaces:Boolean($("review-existing-places")?.checked),referenceDistance:Number($("reference-distance")?.value??500),stopPlaceDistance:Number($("stop-place-distance")?.value??500),diagnosticDeadheadOnly:Boolean($("diagnostic-deadhead-only")?.checked),diagnosticEndpointsOnly:Boolean($("diagnostic-endpoints-only")?.checked),timingPointSource:$("timing-point-source")?.value||"gtfs",prefixStopIds:Boolean($("prefix-stop-ids")?.checked),stopIdPrefix:$("stop-id-prefix")?.value||"",padStopIds:Boolean($("pad-stop-ids")?.checked),padStopIdWidth:$("pad-stop-id-width")?.value||"",padPlaceCodes:padPlaceCodes(),placeCodeCase:placeCodeCase(),placeCodeMaxLength:placeCodeMaxLength(),useCanadaPostAbbreviations:useCanadaPostAbbreviations(),placeReportLanguage:reportLanguageChoice("place-report-language"),networkLanguage:reportLanguageChoice("network-language"),networkMapMode:$("network-map-mode")?.value==="offline"?"offline":"online",networkTheme:"clean",placeReportOrientation:$("place-report-orientation")?.value||"landscape",placeReportHtmlMapMode:placeReportHtmlMapMode(),placeReportHtmlTheme:placeReportHtmlTheme(),placeReportHideFileExports:placeReportHideFileExports(),placeReportNearby:Boolean($("place-report-nearby")?.checked),placeReportMargin:Number($("place-report-margin")?.value||150),uiTheme:$("app-theme")?.value==="clean-dark"?"clean-dark":"clean",uiLanguage:$("app-language")?.value||"fr"}};}
+function workspaceSnapshot(){if(state.mode==="geographic"&&state.geographicReady)captureGeographicState();return {studioProject:state.studioProject||null,studioNavigation:state.studioNavigation||null,trapeze:state.trapeze||null,placeRenameHistory:state.placeRenameHistory||[],version:9,savedAt:new Date().toISOString(),mode:state.mode,workflow:state.workflow||state.mode,analysisJourney,associationManual:state.associationManual,existingClientDefaultsApplied:state.existingClientDefaultsApplied,hastusCorrections:state.hastusCorrections,networkStopSource:$("network-stop-source")?.value||"gtfs",geographicClientType:state.geographicClientType,geographicInputSource:state.geographicInputSource,geographicReady:state.geographicReady,geographicCache:state.geographicCache,files:state.files,parsed:state.parsed,originalEntries:state.originalEntries,mapping:state.mapping,decisions:state.decisions,groups:state.groups,routeMaps:state.routeMaps,places:state.places,gtfsStops:state.gtfsStops,timingPointSource:state.timingPointSource,timingPointIds:[...state.timingPointIds],variantStopIds:[...state.variantStopIds],endpointStopIds:[...state.endpointStopIds],unusedPlaceStops:state.unusedPlaceStops,groupingCandidates:state.groupingCandidates,referenceAnomalies:state.referenceAnomalies,timingSourceStats:state.timingSourceStats,clientLogo:state.clientLogo,workingStops:state.workingStops,workingParentStations:state.workingParentStations,collisions:state.collisions,stopIdRemap:[...state.stopIdRemap],associationKey:state.associationKey,mapDisplay:state.mapDisplay,mapLabelMode:state.mapLabelMode,timepointFallback:state.timepointFallback,settings:{associationKey:$("association-key")?.value||state.associationKey,radius:Number($("radius")?.value??200),useStopCodeIds:Boolean($("use-stop-code-ids")?.checked),zeroSecondTimepoints:Boolean($("zero-second-timepoints")?.checked),writeTimepoints:Boolean($("write-timepoints")?.checked),blankTimepoints:Boolean($("blank-timepoints")?.checked),smartRadius:Boolean($("smart-radius")?.checked),renumberStopIds:Boolean($("renumber-stop-ids")?.checked),renumberStopIdStart:Number($("renumber-stop-id-start")?.value||100001),allowExistingReassignment:Boolean($("allow-existing-reassignment")?.checked),reviewExistingPlaces:Boolean($("review-existing-places")?.checked),referenceDistance:Number($("reference-distance")?.value??500),stopPlaceDistance:Number($("stop-place-distance")?.value??500),diagnosticDeadheadOnly:Boolean($("diagnostic-deadhead-only")?.checked),diagnosticEndpointsOnly:Boolean($("diagnostic-endpoints-only")?.checked),timingPointSource:$("timing-point-source")?.value||"gtfs",prefixStopIds:Boolean($("prefix-stop-ids")?.checked),stopIdPrefix:$("stop-id-prefix")?.value||"",padStopIds:Boolean($("pad-stop-ids")?.checked),padStopIdWidth:$("pad-stop-id-width")?.value||"",padPlaceCodes:padPlaceCodes(),placeCodeCase:placeCodeCase(),placeCodeMaxLength:placeCodeMaxLength(),useCanadaPostAbbreviations:useCanadaPostAbbreviations(),placeReportLanguage:reportLanguageChoice("place-report-language"),networkLanguage:reportLanguageChoice("network-language"),networkMapMode:$("network-map-mode")?.value==="offline"?"offline":"online",networkTheme:"clean",placeReportOrientation:$("place-report-orientation")?.value||"landscape",placeReportHtmlMapMode:placeReportHtmlMapMode(),placeReportHtmlTheme:placeReportHtmlTheme(),placeReportHideFileExports:placeReportHideFileExports(),placeReportNearby:Boolean($("place-report-nearby")?.checked),placeReportMargin:Number($("place-report-margin")?.value||150),uiTheme:$("app-theme")?.value==="clean-dark"?"clean-dark":"clean",uiLanguage:$("app-language")?.value||"fr"}};}
 function updateLoadedGtfsUi(){const found=Object.entries(GTFS_FILE_KEYS).filter(([,key])=>state.parsed[key]);$("gtfs-status").textContent=found.length?`GTFS chargé · ${found.length} fichier${found.length>1?'s':''} reconnu${found.length>1?'s':''}`:"Aucun GTFS chargé";$("gtfs-files").innerHTML=found.map(([name])=>`<span class="file-chip ${["calendar_dates.txt","frequencies.txt"].includes(name)?'optional':''}">${name}</span>`).join("");}
 function countWorkingParents(stops){return (stops?.rows||[]).filter(row=>normalize(row.parent_station)&&normalize(row.location_type)!=="1").length;}
 function refreshWorkingTimetableAccess(){const option=$("network-working-option"),count=state.workingParentStations||0,ready=count>0,schedulesReady=Boolean(state.parsed.routes&&state.parsed.trips&&state.parsed.times);if(option)option.disabled=!ready;if(!ready&&$("network-stop-source"))$("network-stop-source").value='gtfs';$("working-timetable-detail").textContent=ready?`${count} stop${count>1?'s':''} avec parent_station${schedulesReady?".":" · routes.txt et trips.txt requis pour les horaires."}`:"Disponible dès qu’un parent_station est enregistré dans working/stops.txt.";}
@@ -81,7 +81,7 @@ function restoreWorkspaceSnapshot(snapshot){
   if($("stop-id-prefix"))$("stop-id-prefix").value=snapshot.settings?.stopIdPrefix||"";
   if($("pad-place-codes"))$("pad-place-codes").checked=snapshot.settings?.padPlaceCodes!==false;
   $("allow-existing-reassignment").checked=Boolean(snapshot.settings?.allowExistingReassignment);
-  if(snapshot.settings){$("radius").value=distanceValue(snapshot.settings.radius,200);$("radius-output").textContent=`${$("radius").value} m`;$("blank-timepoints").checked=Boolean(snapshot.settings.blankTimepoints);$("smart-radius").checked=Boolean(snapshot.settings.smartRadius);$("renumber-stop-ids").checked=Boolean(snapshot.settings.renumberStopIds);$("renumber-stop-id-start").value=snapshot.settings.renumberStopIdStart||100001;$("review-existing-places").checked=Boolean(snapshot.settings.reviewExistingPlaces);$("stop-place-distance").value=distanceValue(snapshot.settings.stopPlaceDistance,500);$("stop-place-distance-output").textContent=`${$("stop-place-distance").value} m`;$("diagnostic-endpoints-only").checked=Boolean(snapshot.settings.diagnosticEndpointsOnly);$("diagnostic-deadhead-only").checked=Boolean(snapshot.settings.diagnosticDeadheadOnly);$("reference-distance").value=distanceValue(snapshot.settings.referenceDistance,500);$("reference-distance-output").textContent=`${$("reference-distance").value} m`;$("timing-point-source").value=snapshot.settings.timingPointSource||state.timingPointSource;$("place-code-case").value=snapshot.settings.placeCodeCase==="lower"?"lower":"upper";$("use-canada-post-abbreviations").checked=Boolean(snapshot.settings.useCanadaPostAbbreviations);$("place-report-language").value=["fr","en"].includes(snapshot.settings.placeReportLanguage)?snapshot.settings.placeReportLanguage:"auto";if($("network-language"))$("network-language").value=["fr","en"].includes(snapshot.settings.networkLanguage)?snapshot.settings.networkLanguage:"auto";if($("network-map-mode"))$("network-map-mode").value=snapshot.settings.networkMapMode==="offline"?"offline":"online";if($("network-theme"))$("network-theme").value="clean";$("place-report-orientation").value=snapshot.settings.placeReportOrientation==="portrait"?"portrait":"landscape";$("place-report-html-map-mode").value=snapshot.settings.placeReportHtmlMapMode==="offline"?"offline":"online";$("place-report-nearby").checked=snapshot.settings.placeReportNearby!==false;$("place-report-margin").value=snapshot.settings.placeReportMargin||150;if($("place-report-html-theme"))$("place-report-html-theme").value="clean";if(typeof window.applyAppPreferences==="function")window.applyAppPreferences(snapshot.settings.uiTheme||"clean",snapshot.settings.uiLanguage||"fr");}
+  if(snapshot.settings){for(const [id,key] of [["use-stop-code-ids","useStopCodeIds"],["zero-second-timepoints","zeroSecondTimepoints"],["write-timepoints","writeTimepoints"]])if($(id))$(id).checked=Boolean(snapshot.settings[key]);$("radius").value=distanceValue(snapshot.settings.radius,200);$("radius-output").textContent=`${$("radius").value} m`;$("blank-timepoints").checked=Boolean(snapshot.settings.blankTimepoints);$("smart-radius").checked=Boolean(snapshot.settings.smartRadius);$("renumber-stop-ids").checked=Boolean(snapshot.settings.renumberStopIds);$("renumber-stop-id-start").value=snapshot.settings.renumberStopIdStart||100001;$("review-existing-places").checked=Boolean(snapshot.settings.reviewExistingPlaces);$("stop-place-distance").value=distanceValue(snapshot.settings.stopPlaceDistance,500);$("stop-place-distance-output").textContent=`${$("stop-place-distance").value} m`;$("diagnostic-endpoints-only").checked=Boolean(snapshot.settings.diagnosticEndpointsOnly);$("diagnostic-deadhead-only").checked=Boolean(snapshot.settings.diagnosticDeadheadOnly);$("reference-distance").value=distanceValue(snapshot.settings.referenceDistance,500);$("reference-distance-output").textContent=`${$("reference-distance").value} m`;$("timing-point-source").value=snapshot.settings.timingPointSource||state.timingPointSource;$("place-code-case").value=snapshot.settings.placeCodeCase==="lower"?"lower":"upper";$("use-canada-post-abbreviations").checked=Boolean(snapshot.settings.useCanadaPostAbbreviations);$("place-report-language").value=["fr","en"].includes(snapshot.settings.placeReportLanguage)?snapshot.settings.placeReportLanguage:"auto";if($("network-language"))$("network-language").value=["fr","en"].includes(snapshot.settings.networkLanguage)?snapshot.settings.networkLanguage:"auto";if($("network-map-mode"))$("network-map-mode").value=snapshot.settings.networkMapMode==="offline"?"offline":"online";if($("network-theme"))$("network-theme").value="clean";$("place-report-orientation").value=snapshot.settings.placeReportOrientation==="portrait"?"portrait":"landscape";$("place-report-html-map-mode").value=snapshot.settings.placeReportHtmlMapMode==="offline"?"offline":"online";$("place-report-nearby").checked=snapshot.settings.placeReportNearby!==false;$("place-report-margin").value=snapshot.settings.placeReportMargin||150;if($("place-report-html-theme"))$("place-report-html-theme").value="clean";if(typeof window.applyAppPreferences==="function")window.applyAppPreferences(snapshot.settings.uiTheme||"clean",snapshot.settings.uiLanguage||"fr");}
   $("association-key").value=snapshot.settings?.associationKey||snapshot.associationKey||"stop_id";syncAssociationToggle();
   updateLoadedGtfsUi();refreshWorkingTimetableAccess();state.mode="__restore__";setMode(restoredMode);if($("network-stop-source"))$("network-stop-source").value=snapshot.networkStopSource==="working"&&state.workingParentStations?"working":"gtfs";
   if(typeof refreshTrapeze==='function')refreshTrapeze();
@@ -116,7 +116,7 @@ async function performQuickSave(manual=false){
       if(!await workspacePermission(workspace.handle,manual))throw new Error("Autorisation d’écriture requise : cliquez sur « Sauvegarder maintenant ».");
       await saveNamedWorkspace(workspace.handle,WORKSPACE_FILE,workspaceSaveName(snapshot),snapshot);
       const working=await workspace.handle.getDirectoryHandle("working",{create:true});
-      if(preparedFiles){await writeWorkspaceFile(working,"stops.txt",preparedFiles.gtfs);await writeWorkspaceFile(working,"stop_times.txt",preparedFiles.times);await writeWorkspaceFile(working,"rapport_affectations.csv",preparedFiles.report);await writeWorkspaceFile(working,"stops_par_place.csv",preparedFiles.byPlace);await writeWorkspaceFile(working,"regroupements_suggeres.csv",preparedFiles.grouping);await writeWorkspaceFile(working,"references_eloignees.csv",preparedFiles.referenceAnomalies);await writeWorkspaceFile(working,"stops_avec_place_sans_timing_point.csv",preparedFiles.unused);await writeWorkspaceFile(working,"places_a_creer.csv",preparedFiles.creations);}
+      if(preparedFiles){await writeWorkspaceFile(working,"stops.txt",stopsForHastusExport(preparedFiles.gtfs));await writeWorkspaceFile(working,"stop_times.txt",preparedFiles.times);await writeWorkspaceFile(working,"rapport_affectations.csv",preparedFiles.report);await writeWorkspaceFile(working,"stops_par_place.csv",preparedFiles.byPlace);await writeWorkspaceFile(working,"regroupements_suggeres.csv",preparedFiles.grouping);await writeWorkspaceFile(working,"references_eloignees.csv",preparedFiles.referenceAnomalies);await writeWorkspaceFile(working,"stops_avec_place_sans_timing_point.csv",preparedFiles.unused);await writeWorkspaceFile(working,"places_a_creer.csv",preparedFiles.creations);}
       await saveWorkspaceRecord({id:workspace.id,type:"directory",name:workspace.name,filename:workspaceSaveName(snapshot),agency:workspaceAgency(snapshot),savedAt:snapshot.savedAt,lastOpened:snapshot.savedAt,handle:workspace.handle});
     }else return;
     if(state.workspace!==workspace)return;
@@ -271,6 +271,36 @@ function uniqueCode(description, used) {
   throw new Error("Impossible de générer un code de place unique.");
 }
 const TECHNICAL_STOP_ID_PATTERN=/^(?:remix_)?[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function stopCodeIdPlan(rows){
+  const remap=new Map(),seen=new Set(),originals=new Set(),changes=[];
+  for(const row of rows){
+    const original=normalize(row.stop_id),physical=!normalize(row.location_type)||normalize(row.location_type)==='0';
+    if(!original||originals.has(original))throw Error('stop_id source manquant ou dupliqué : '+original);originals.add(original);
+    const output=physical?normalize(row.stop_code):original;
+    if(!output)throw Error(gtfsUi('Stop code manquant pour '+original,'Missing stop code for '+original));
+    if(seen.has(output))throw Error(gtfsUi('Identifiant dupliqué après remplacement : '+output,'Duplicate ID after replacement: '+output));
+    seen.add(output);
+    if(original!==output){remap.set(original,output);changes.push({old_stop_id:original,new_stop_id:output,stop_code:normalize(row.stop_code),stop_name:normalize(row.stop_name),reason:'STOP_CODE',hastus_description:''});}
+  }
+  return {remap,changes};
+}
+function applyStopCodeIds(){
+  if(!$('use-stop-code-ids')?.checked||isHastusInput())return;
+  const plan=stopCodeIdPlan(state.parsed.stops.rows);state.stopIdRemap=plan.remap;state.collisions=plan.changes;
+}
+function selectedTimingRow(row,table=state.parsed.times){
+  if(state.timingPointSource==='variants')return state.timingPointIds.has(normalize(row.stop_id));
+  if($('zero-second-timepoints')?.checked)return isZeroSecondTime(row.arrival_time)||isZeroSecondTime(row.departure_time);
+  return !table.headers.includes('timepoint')?(isZeroSecondTime(row.arrival_time)||isZeroSecondTime(row.departure_time)):(normalize(row.timepoint)==='1'||($('blank-timepoints')?.checked&&normalize(row.timepoint)===''));
+}
+function preparedStopTimes(source=state.parsed.times){
+  const write=Boolean($('write-timepoints')?.checked),headers=[...source.headers];
+  if(write&&!headers.includes('timepoint'))headers.push('timepoint');
+  const rows=source.rows.map(row=>({...row,...(write?{timepoint:selectedTimingRow(row,source)?'1':'0'}:{}),stop_id:state.stopIdRemap.get(normalize(row.stop_id))||normalize(row.stop_id)}));
+  return {headers,rows};
+}
+
 function technicalStopRows(){return (state.parsed.stops?.rows||[]).filter(row=>TECHNICAL_STOP_ID_PATTERN.test(normalize(row.stop_id)));}
 function stopIdPaddingPlan(rows,remap=new Map(),requested=""){
   const ids=rows.map(row=>normalize(row.stop_id)),effective=ids.map(id=>remap.get(id)||id);
@@ -284,10 +314,24 @@ function stopIdPaddingPlan(rows,remap=new Map(),requested=""){
   });
   return {remap:next,changes,width,maximum};
 }
+
+function refreshStopIdPreview(){
+  const el=$('stop-id-preview');if(!el)return;
+  el.hidden=!$('use-stop-code-ids')?.checked;
+  if(el.hidden)return;
+  try{
+    const rows=state.parsed.stops?.rows||[];let plan=stopCodeIdPlan(rows);
+    if($('pad-stop-ids')?.checked)plan=stopIdPaddingPlan(rows,plan.remap,$('pad-stop-id-width')?.value||'');
+    if($('prefix-stop-ids')?.checked)plan=stopIdPrefixPlan(rows,plan.remap,$('stop-id-prefix')?.value||'');
+    el.innerHTML='<summary>'+gtfsUi('Aperçu des identifiants','ID preview')+' · '+plan.remap.size+'</summary><div style="max-height:260px;overflow:auto"><table><thead><tr><th>stop_id source</th><th>stop_id export</th></tr></thead><tbody>'+[...plan.remap].map(([a,b])=>'<tr><td>'+escapeHtml(a)+'</td><td>'+escapeHtml(b)+'</td></tr>').join('')+'</tbody></table></div>';
+  }catch(error){el.open=true;el.innerHTML='<summary>'+gtfsUi('Identifiants à vérifier','Review IDs')+'</summary><p>'+escapeHtml(error.message)+'</p>';}
+}
+
 function refreshStopIdPaddingSetting(){
+  refreshStopIdPreview();
   if($("stop-id-prefix"))$("stop-id-prefix").disabled=!$("prefix-stop-ids")?.checked;
   const field=$("pad-stop-id-width"),detail=$("stop-id-padding-detail");if(!field||!detail)return;
-  const ids=(state.parsed.stops?.rows||[]).map(row=>normalize(row.stop_id)),maximum=ids.reduce((n,id)=>Math.max(n,id.length),0),numeric=ids.filter(id=>/^\d+$/.test(id)),numericMaximum=numeric.reduce((n,id)=>Math.max(n,id.length),0);
+  const ids=(state.parsed.stops?.rows||[]).map(row=>normalize($("use-stop-code-ids")?.checked&&(!row.location_type||String(row.location_type)==="0")?row.stop_code:row.stop_id)),maximum=ids.reduce((n,id)=>Math.max(n,id.length),0),numeric=ids.filter(id=>/^\d+$/.test(id)),numericMaximum=numeric.reduce((n,id)=>Math.max(n,id.length),0);
   field.min=String(Math.max(1,numericMaximum));field.placeholder=numericMaximum?String(numericMaximum):"Auto";field.disabled=!$("pad-stop-ids")?.checked;
   detail.textContent=gtfsUi(`GTFS chargé : ${ids.length} Stop ID · longueur maximale : ${maximum} · maximum numérique : ${numericMaximum}. Seuls les identifiants numériques sont complétés. Automatique = longueur du plus long ID numérique après renumérotation éventuelle.`,`Loaded GTFS: ${ids.length} Stop IDs · maximum length: ${maximum} · numeric maximum: ${numericMaximum}. Only numeric IDs are padded. Automatic = longest numeric ID after any renumbering.`);
 }
@@ -324,7 +368,7 @@ function refreshStopIdRenumberSetting(){
   detail.textContent=rows.length?`${rows.length} identifiant${rows.length>1?'s':''} UUID ou remix_UUID détecté${rows.length>1?'s':''}. Laissez cette option désactivée pour conserver tous les stop_id.`:"Aucun identifiant UUID ou remix_UUID détecté dans stops.txt.";
 }
 function applyTechnicalStopRenumbering(additionalReservedIds=[]){
-  if(!$("renumber-stop-ids").checked||!state.parsed.stops)return;
+  if($("use-stop-code-ids")?.checked||!$("renumber-stop-ids").checked||!state.parsed.stops)return;
   const rows=technicalStopRows(),start=Number($("renumber-stop-id-start").value);
   if(!Number.isInteger(start)||start<1||start>999999)throw new Error("Le premier numéro de stop doit être un entier compris entre 1 et 999999.");
   const targets=new Set(rows.map(row=>normalize(row.stop_id))),used=new Set(additionalReservedIds.map(id=>normalize(id)).filter(Boolean));
@@ -616,7 +660,7 @@ function setMode(mode){
 
 function applyExistingClientDefaults(){
   if(state.existingClientDefaultsApplied||state.workflow!=='geographic'||state.geographicInputSource!=='gtfs')return;
-  for(const [id,value] of Object.entries({'smart-radius':true,'review-existing-places':true,'renumber-stop-ids':false,'pad-stop-ids':false,'prefix-stop-ids':false,'pad-place-codes':false,'use-canada-post-abbreviations':false}))$(id).checked=value;
+  for(const [id,value] of Object.entries({'smart-radius':true,'review-existing-places':true,'use-stop-code-ids':false,'renumber-stop-ids':false,'pad-stop-ids':false,'prefix-stop-ids':false,'pad-place-codes':false,'use-canada-post-abbreviations':false}))$(id).checked=value;
   for(const [id,value] of Object.entries({'renumber-stop-id-start':'100001','pad-stop-id-width':'8','stop-id-prefix':'A','place-code-max-length':'8','place-code-case':'upper'}))$(id).value=value;
   state.existingClientDefaultsApplied=true;
   refreshStopIdPaddingSetting();
@@ -746,7 +790,7 @@ function analyzeTimetables(routes,trips,times,stops,calendar,calendarDates,frequ
   const routeTypes=[...new Set(routes.rows.map(r=>normalize(r.route_type)||"inconnu"))].sort((a,b)=>Number(a)-Number(b));
   const stopTimesByTrip=new Map();for(const row of times.rows){const id=normalize(row.trip_id);if(!stopTimesByTrip.has(id))stopTimesByTrip.set(id,[]);stopTimesByTrip.get(id).push(row);}for(const rows of stopTimesByTrip.values())rows.sort((a,b)=>(Number(a.stop_sequence)||0)-(Number(b.stop_sequence)||0));
   const hasTimepoint=times.headers.includes("timepoint"),stopById=new Map(stops.rows.map(r=>[normalize(r.stop_id),r])),timingRowsByTrip=new Map();let maxTimingPoints=0;
-  for(const [tripId,rows] of stopTimesByTrip){const timingRows=rows.filter(row=>hasTimepoint?normalize(row.timepoint)==="1":(isZeroSecondTime(row.arrival_time)||isZeroSecondTime(row.departure_time))).map(row=>{const stop=stopById.get(normalize(row.stop_id))||{};return {...row,stop_name:normalize(stop.stop_name)||normalize(row.stop_id),passage_time:normalize(row.arrival_time)||normalize(row.departure_time)};});timingRowsByTrip.set(tripId,timingRows);maxTimingPoints=Math.max(maxTimingPoints,timingRows.length);}
+  for(const [tripId,rows] of stopTimesByTrip){const timingRows=rows.filter(row=>selectedTimingRow(row,times)).map(row=>{const stop=stopById.get(normalize(row.stop_id))||{};return {...row,stop_name:normalize(stop.stop_name)||normalize(row.stop_id),passage_time:normalize(row.arrival_time)||normalize(row.departure_time)};});timingRowsByTrip.set(tripId,timingRows);maxTimingPoints=Math.max(maxTimingPoints,timingRows.length);}
   const analysis={days,patterns,routeTypes,tripsByService,routeById,stopTimesByTrip,timingRowsByTrip,maxTimingPoints,start:isoDate(start),end:isoDate(end)};
   analysis.sources={routes,trips,times,stops,calendar,calendarDates,frequencies};
   analysis.importPlan=ServiceImportPlan.build(analysis,frequencies);return analysis;
@@ -772,7 +816,7 @@ function analyze() {
     state.gtfsStops=gtfs.rows;
     state.stopIdRemap=new Map(); state.collisions=[];
     const blank=$("blank-timepoints").checked;
-    const gtfsTimingRows=times.rows.filter(r=>!times.headers.includes("timepoint")?(isZeroSecondTime(r.arrival_time)||isZeroSecondTime(r.departure_time)):(normalize(r.timepoint)==="1" || (blank && normalize(r.timepoint)==="")));
+    const gtfsTimingRows=times.rows.filter(r=>selectedTimingRow(r,times));
     let timingRows=gtfsTimingRows,timingIds=new Set(gtfsTimingRows.map(r=>normalize(r.stop_id)));state.variantStopIds=new Set();state.endpointStopIds=new Set();state.timingSourceStats=null;
     if(useVariants){if(!state.parsed.variants)throw new Error("Chargez d’abord l’export des versions de routes HASTUS.");const variant=timingPointsFromVariants(state.parsed.variants,gtfs.rows);timingIds=variant.timing;timingRows=times.rows.filter(row=>timingIds.has(normalize(row.stop_id)));state.variantStopIds=variant.all;state.endpointStopIds=variant.endpoints;state.timingSourceStats={rows:state.parsed.variants.rows.length,timing:timingIds.size,allStops:variant.all.size,endpoints:variant.endpoints.size,unmatched:variant.unmatched.size};}
     state.timingPointIds=new Set(timingIds);
@@ -814,7 +858,7 @@ function analyze() {
 
     if(isGeographicNew()){
       state.mapping={}; state.places=[];
-      applyTechnicalStopRenumbering();applyStopIdPadding();applyStopIdPrefix();
+      applyStopCodeIds();applyTechnicalStopRenumbering();applyStopIdPadding();applyStopIdPrefix();
       const items=[];
       for(const id of [...timingIds].sort()){
         const s=stopById.get(id);
@@ -822,7 +866,7 @@ function analyze() {
         if(!validCoord(s.stop_lat)||!validCoord(s.stop_lon)){state.decisions.push({id,description:normalize(s.stop_name),error:"Coordonnées absentes ou invalides : regroupement impossible",status:"error"});continue;}
         items.push(smartItemById.get(id)||{id,description:normalize(s.stop_name),lat:Number(s.stop_lat),lon:Number(s.stop_lon)});
       }
-      const usedCodes=new Set(gtfs.rows.map(r=>normalize(r.stop_id).toUpperCase()).filter(Boolean));
+      const usedCodes=new Set(gtfs.rows.map(r=>displayStopId(normalize(r.stop_id)).toUpperCase()).filter(Boolean));
       state.groups=groupNearbyStops(items,radius,usedCodes,smartContext);
       for(const group of state.groups) for(const item of group.items) state.decisions.push({...item,originalId:item.id,status:"review",source:"new-stop",choice:"__new__",candidates:[],groupId:group.id});
       state.geographicReady=true;state.geographicNeedsRegroup=false;captureGeographicState();render(); $("results-section").classList.remove("hidden"); refreshGroupingAction();$("results-section").scrollIntoView({behavior:"smooth",block:"start"});queueQuickSave(); return;
@@ -830,7 +874,7 @@ function analyze() {
 
     state.mapping = Object.fromEntries(fields.map(([key])=>[key,$(`map-${key}`).value]));
     const m=state.mapping, hastus=state.parsed.hastus.rows;
-    if(state.workflow!=="diagnostic"){applyTechnicalStopRenumbering(hastus.map(row=>row[m.stopId]));applyStopIdPadding();applyStopIdPrefix();}
+    if(state.workflow!=="diagnostic"){applyStopCodeIds();applyTechnicalStopRenumbering(hastus.map(row=>row[m.stopId]));applyStopIdPadding();applyStopIdPrefix();}
     state.associationKey=directHastus?"stop_id":$("association-key").value;
     if(state.associationKey==="stop_code"&&!gtfs.headers.includes("stop_code")) throw new Error("La clé stop_code est sélectionnée, mais stops.txt ne contient pas cette colonne.");
     if (Object.entries(m).filter(([k])=>!["placeId","placeDesc","referenceId"].includes(k)).some(([,v])=>!v)) throw new Error("Toutes les colonnes obligatoires HASTUS doivent être associées.");
@@ -996,7 +1040,7 @@ function groupErrorSummary(){
   if(!invalid.length)return `<section id="place-error-summary" class="place-error-summary ok"><span class="error-summary-icon">✓</span><div><strong>Aucune erreur dans les places proposées</strong><small>Les codes et descriptions sont uniques et prêts pour l'export.</small></div></section>`;
   const rows=invalid.map(({group,errors})=>{
     const duplicateDescription=errors.includes("description déjà utilisée par une autre place proposée");
-    const duplicateDetails=duplicateDescription?`<div class="duplicate-description-details"><strong>Stops associés à cette place</strong><ul>${group.items.map(item=>`<li><code>${escapeHtml(item.id)}</code><span>${escapeHtml(item.description||"Description absente")}</span><small>${Math.round(haversine(item.lat,item.lon,group.lat,group.lon))} m du centre</small></li>`).join("")}</ul><label>Nouvelle description proposée<div><input data-group-id="${escapeHtml(group.id)}" value="${escapeHtml(suggestions.get(group.id)||"")}" aria-label="Nouvelle description proposée pour ${escapeHtml(group.code)}"><button type="button" class="secondary" onclick="applySuggestedDescription('${jsString(group.id)}',this.previousElementSibling)">Appliquer</button></div></label></div>`:"";
+    const duplicateDetails=duplicateDescription?`<div class="duplicate-description-details"><strong>Stops associés à cette place</strong><ul>${group.items.map(item=>`<li><code>${escapeHtml(displayStopId(item.id))}</code><span>${escapeHtml(item.description||"Description absente")}</span><small>${Math.round(haversine(item.lat,item.lon,group.lat,group.lon))} m du centre</small></li>`).join("")}</ul><label>Nouvelle description proposée<div><input data-group-id="${escapeHtml(group.id)}" value="${escapeHtml(suggestions.get(group.id)||"")}" aria-label="Nouvelle description proposée pour ${escapeHtml(group.code)}"><button type="button" class="secondary" onclick="applySuggestedDescription('${jsString(group.id)}',this.previousElementSibling)">Appliquer</button></div></label></div>`:"";
 const alternatives=errors.some(error=>error.includes("code"))?alternativePlaceCodes(group):[],codeDetails=alternatives.length?`<div class="code-alternative-details"><strong>Autres codes de place proposés</strong><small>${placeCodeMaxLength()} caractères, construits avec les mots significatifs de la place et de ses stops, puis complétés par des zéros si nécessaire.</small><div>${alternatives.map(alternative=>`<button type="button" onclick="applySuggestedCode('${jsString(group.id)}','${alternative.code}')"><code>${alternative.code}</code><span>${escapeHtml(alternative.source)}</span></button>`).join("")}</div></div>`:"";
     return `<li class="${duplicateDescription?'has-duplicate-description':''}"><span><code>${escapeHtml(group.code||"CODE VIDE")}</code><strong>${escapeHtml(group.description||"Description vide")}</strong></span><small>${errors.map(escapeHtml).join(" · ")}</small>${duplicateDetails}${codeDetails}</li>`;
   }).join("");
@@ -1011,8 +1055,8 @@ function pamphletModelsFromPlaceMap(placeByStop){
   const rowsByTrip=new Map();for(const row of times){const tripId=normalize(row.trip_id);if(!rowsByTrip.has(tripId))rowsByTrip.set(tripId,[]);rowsByTrip.get(tripId).push(row);}for(const rows of rowsByTrip.values())rows.sort((a,b)=>(Number(a.stop_sequence)||0)-(Number(b.stop_sequence)||0));
   const hasTimepoint=state.parsed.times.headers.includes("timepoint"),models=new Map();
   for(const trip of trips){
-    const routeId=normalize(trip.route_id),tripId=normalize(trip.trip_id),direction=normalize(trip.direction_id)||"?",service=normalize(trip.service_id)||"SERVICE",raw=(rowsByTrip.get(tripId)||[]).filter(row=>hasTimepoint?normalize(row.timepoint)==="1":(isZeroSecondTime(row.arrival_time)||isZeroSecondTime(row.departure_time))),points=[];
-    for(const row of raw){const place=placeByStop.get(normalize(row.stop_id));if(!place)continue;const time=normalize(row.arrival_time)||normalize(row.departure_time);points.push({...place,stopId:normalize(row.stop_id),time});}
+    const routeId=normalize(trip.route_id),tripId=normalize(trip.trip_id),direction=normalize(trip.direction_id)||"?",service=normalize(trip.service_id)||"SERVICE",raw=(rowsByTrip.get(tripId)||[]).filter(row=>selectedTimingRow(row)),points=[];
+    for(const row of raw){const place=(placeByStop.get(normalize(row.stop_id))||placeByStop.get(displayStopId(normalize(row.stop_id))));if(!place)continue;const time=normalize(row.arrival_time)||normalize(row.departure_time);points.push({...place,stopId:normalize(row.stop_id),time});}
     if(!points.length)continue;
     const key=`${routeId}\u0001${direction}\u0001${service}`,route=routeById.get(routeId)||{route_id:routeId};if(!models.has(key))models.set(key,{key,routeId,direction,service,route,trips:[],points:[]});const model=models.get(key);model.trips.push({tripId,tripNumber:normalize(trip.trip_short_name)||tripId,headsign:normalize(trip.trip_headsign),points,firstTime:points[0].time});if(points.length>model.points.length)model.points=points.map(({code,description,lat,lon})=>({code,description,lat,lon}));
   }
@@ -1609,8 +1653,8 @@ function buildExports(includeTimes=true) {
   const rows=state.gtfsStops.map(r=>{const copy={...r},oldId=normalize(copy.stop_id);copy.stop_id=state.stopIdRemap.get(oldId)||oldId;if(state.stopIdRemap.has(normalize(copy.parent_station)))copy.parent_station=state.stopIdRemap.get(normalize(copy.parent_station));for(const change of state.placeRenameHistory||[]){if(oldId===change.before&&String(copy.location_type)==='1'){copy.stop_id=change.after;copy.stop_name=change.description;}if(normalize(copy.parent_station)===change.before)copy.parent_station=change.after;}return copy;});
   const byId=new Map(rows.map(r=>[normalize(r.stop_id),r]));
   const sourceStationIds=new Set(state.gtfsStops.filter(row=>String(row.location_type)==='1').map(row=>normalize(row.stop_id)));
-  const timeHeaders=[...sourceTimes.headers];
-  const timeRows=includeTimes?sourceTimes.rows.map(r=>({...r,stop_id:state.stopIdRemap.get(normalize(r.stop_id))||normalize(r.stop_id)})):[];
+  const preparedTimes=preparedStopTimes(sourceTimes),timeHeaders=preparedTimes.headers;
+  const timeRows=includeTimes?preparedTimes.rows:[];
   const existingPlaceCodes=new Set(state.places.map(p=>placeCodeKey(p.id)));
   const populatedGroupIds=new Set(state.decisions.filter(d=>d.status!=="error").map(d=>d.groupId)),populatedGroups=state.groups.filter(group=>populatedGroupIds.has(group.id));
   const newCodes=isGeographicNew()?populatedGroups.map(g=>normalize(g.code)):state.decisions.filter(d=>d.status!=="error"&&d.choice==="__new__").map(d=>normalize(d.newCode)),newCodeKeys=newCodes.map(placeCodeKey);
@@ -1651,7 +1695,10 @@ function buildExports(includeTimes=true) {
   return {gtfs:toCSV(headers,rows),times:includeTimes?toCSV(timeHeaders,timeRows):null,report:toCSV(["original_stop_id","stop_id","stop_description","timing_point_source","is_trip_endpoint","decision","place_id","place_description","reference_place_id","distance_m"],report),byPlace:toCSV(["place_id","place_description","reference_place_id","stop_count","timing_point_count","non_timing_point_count","stop_ids","stop_descriptions"],byPlace),grouping:toCSV(["entity_type","place_a_id","place_a_description","place_b_id","place_b_description","stop_id","stop_description","distance_m","recommendation","mid_lat","mid_lon"],state.groupingCandidates),referenceAnomalies:toCSV(["reference_place_id","place_a_id","place_a_description","place_b_id","place_b_description","distance_m","anomaly","mid_lat","mid_lon"],state.referenceAnomalies),unused:toCSV(["stop_id","stop_description","place_id","place_description","reference_place_id","status","in_route_versions"],state.unusedPlaceStops),creations:toCSV(["place_id","place_description","stop_ids","stop_descriptions","stop_lat","stop_lon"],[...creations.values()])};
 }
 function download(name,text,type="text/csv"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:`${type};charset=utf-8`}));a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-function exportFile(kind,name){try{download(name,buildExports()[kind]);}catch(e){alert(e.message);}}
+
+function stopsForHastusExport(csv){return csv;}
+
+function exportFile(kind,name){try{const files=buildExports();download(name,kind==='gtfs'?stopsForHastusExport(files.gtfs):files[kind]);}catch(e){alert(e.message);}}
 function readyGtfsExportPlan(){
   const output=buildExports(),tools=reportPackageTools(),gtfs=placeBrowserGtfsPayload(output),data={gtfs};
   const availability=tools.availability(data);
@@ -1663,7 +1710,7 @@ function readyGtfsExportPlan(){
   const result={errors:[],places,stops:output.gtfs,times:output.times};
   // Always use the current GTFS routes, even if the separate scheduling module has another file loaded.
   const units=schedulingUnitsBuild(state.parsed.routes,$('scu-route-key')?.value||'route_id',$('scu-description')?.value||'route');
-  return {entries:[...tools.files(data,result),...tools.placeImportFiles(result),...(typeof trapezeActive==='function'&&trapezeActive()?trapezeExportFiles(trapezeContext(),state.trapeze):[])],units,filename:agencyClientIdentity().name.replace(/[^A-Za-z0-9_-]+/g,'_')+'_GTFS_ready_to_import.zip'};
+  return {entries:[...tools.files(data,result).map(entry=>entry.name==='stops.txt'?{...entry,text:stopsForHastusExport(entry.text)}:entry),...tools.placeImportFiles(result),...(typeof trapezeActive==='function'&&trapezeActive()?trapezeExportFiles(trapezeContext(),state.trapeze):[])],units,filename:agencyClientIdentity().name.replace(/[^A-Za-z0-9_-]+/g,'_')+'_GTFS_ready_to_import.zip'};
 }
 async function downloadReadyGtfs(){
   const button=$('download-times'),label=button.textContent;if(button.disabled)return;button.disabled=true;button.textContent=gtfsUi('Préparation du GTFS…','Preparing GTFS…');
@@ -1810,7 +1857,7 @@ function placeBrowserGtfsPayload(preparedExports=null){
     if(/^translations\.txt$/i.test(entry.name))for(const row of table.rows)if(row.table_name==="stops"&&row.record_id)externalStopReferences.push(normalize(row.record_id));
   }
   const sourceEntries=state.originalEntries.filter(entry=>/\.(txt|geojson)$/i.test(entry.name));
-  const times=state.stopIdRemap.size?{headers:state.parsed.times.headers,rows:state.parsed.times.rows.map(row=>({...row,stop_id:state.stopIdRemap.get(normalize(row.stop_id))||normalize(row.stop_id)}))}:state.parsed.times;
+  const times=preparedStopTimes();
   return {stops:parseCSV(files.gtfs),times,externalStopReferences:[...new Set(externalStopReferences)],
     sourceFileNames:sourceEntries.map(entry=>entry.name.toLowerCase()),
     archiveEntries:sourceEntries.filter(entry=>!/^(stops|stop_times)\.txt$/i.test(entry.name)).map(entry=>({name:entry.name.toLowerCase(),text:entry.text})),
@@ -1818,7 +1865,7 @@ function placeBrowserGtfsPayload(preparedExports=null){
 }
 function reportNetworkInputs(){
   const tables={};for(const [name,key] of Object.entries(GTFS_FILE_KEYS))if(!['stops','times','agency'].includes(key)&&state.parsed[key]&&!state.originalEntries.some(entry=>entry.name.toLowerCase()===name))tables[name]=state.parsed[key];
-  return {networkTables:tables,...(state.timingPointSource==='variants'?{networkTimingPointIds:[...state.timingPointIds].map(id=>state.stopIdRemap.get(id)||id)}:{})};
+  return {networkBlankTimepoints:Boolean($('blank-timepoints')?.checked),networkZeroSecondTimepoints:Boolean($('zero-second-timepoints')?.checked),networkTables:tables,...(state.timingPointSource==='variants'?{networkTimingPointIds:[...state.timingPointIds].map(id=>state.stopIdRemap.get(id)||id)}:{})};
 }
 function standaloneNetworkData(){
   for(const key of ['stops','times','routes','trips'])if(!state.parsed[key])throw new Error('Chargez un GTFS avec stops.txt, stop_times.txt, routes.txt et trips.txt. / Load a complete GTFS first.');
@@ -1828,7 +1875,7 @@ function standaloneNetworkData(){
   const times=useWorking&&state.stopIdRemap.size?{headers:state.parsed.times.headers,rows:state.parsed.times.rows.map(row=>({...row,stop_id:state.stopIdRemap.get(normalize(row.stop_id))||row.stop_id}))}:state.parsed.times;
   const gtfs={stops:useWorking?state.workingStops:state.parsed.stops,times},places=gtfs.stops.rows.filter(row=>String(row.location_type)==='1').map(row=>({key:row.stop_id,exportId:row.stop_id,code:row.stop_id,description:row.stop_name||''}));
   const clientName=agencyClientIdentity().name||'Client',language=reportLanguage('network-language');
-  const data={mapStops:typeof mapTools==='function'?mapTools().stops(state):[],gtfs,networkTables,places,assignments:{},clientName,language,reportKind:'network',reportTheme:$('network-theme').value,filename:clientName.replace(/[^A-Za-z0-9_-]/g,'_')+'_routes_timetables_'+new Date().toISOString().slice(0,10)};
+  const data={networkBlankTimepoints:Boolean($('blank-timepoints')?.checked),networkZeroSecondTimepoints:Boolean($('zero-second-timepoints')?.checked),mapStops:typeof mapTools==='function'?mapTools().stops(state):[],gtfs,networkTables,places,assignments:{},clientName,language,reportKind:'network',reportTheme:$('network-theme').value,filename:clientName.replace(/[^A-Za-z0-9_-]/g,'_')+'_routes_timetables_'+new Date().toISOString().slice(0,10)};
   data.workingStopLabels=DayRouteSummary.placeLabels(gtfs.stops,useWorking?{workingStops:state.workingStops}:{});
   if(state.timingPointSource==='variants'&&state.parsed.variants)data.networkTimingPointIds=[...timingPointsFromVariants(state.parsed.variants,state.parsed.stops.rows).timing].map(id=>useWorking?(state.stopIdRemap.get(id)||id):id);
   return data;
@@ -2098,7 +2145,7 @@ $("app-language")?.addEventListener("change",()=>{refreshHastusImportCopy();cons
 $("association-code-toggle")?.addEventListener("change",event=>{$("association-key").value=event.target.checked?'stop_code':'stop_id';associationKeyChanged();detectAssociationKey(false);});
 $("app-language")?.addEventListener("change",renderStopDescriptionValidation);
 $("smart-radius").addEventListener("change",event=>{if(event.target.checked&&!state.parsed.trips){event.target.checked=false;alert("trips.txt est requis pour activer le rayon intelligent.");return;}if(state.mode==="geographic"&&state.geographicReady){state.geographicNeedsRegroup=true;$("analyze").innerHTML=`Recalculer avec le rayon ${event.target.checked?'intelligent':'manuel'} <span>→</span>`;refreshGroupingAction();captureGeographicState();}queueQuickSave();});
-function markStopIdRenumberingChanged(){if(state.mode==="geographic"&&state.geographicReady){state.geographicNeedsRegroup=true;$("analyze").innerHTML='Recalculer avec la nouvelle numérotation <span>→</span>';refreshGroupingAction();captureGeographicState();}queueQuickSave();}
+function markStopIdRenumberingChanged(){refreshStopIdPreview();if(state.mode==="geographic"&&state.geographicReady){state.geographicNeedsRegroup=true;$("analyze").innerHTML='Recalculer avec la nouvelle numérotation <span>→</span>';refreshGroupingAction();captureGeographicState();}queueQuickSave();}
 $("place-code-max-length").addEventListener("change",()=>{if(state.mode==="geographic"&&state.geographicReady){render();captureGeographicState();}queueQuickSave();});
 $("renumber-stop-ids").addEventListener("change",markStopIdRenumberingChanged);
 $("pad-stop-ids").addEventListener("change",()=>{refreshStopIdPaddingSetting();markStopIdRenumberingChanged();});
@@ -2159,3 +2206,7 @@ let navigationRefreshQueued=false;new MutationObserver(()=>{if(navigationRefresh
 refreshNavigationDock();
 
 $("allow-existing-reassignment")?.addEventListener("change",()=>{if(state.geographicReady)render();queueQuickSave();});
+
+$('use-stop-code-ids')?.addEventListener('change',()=>{refreshStopIdPaddingSetting();markStopIdRenumberingChanged();});
+for(const id of ['blank-timepoints','zero-second-timepoints'])$(id)?.addEventListener('change',()=>{if(state.geographicReady){state.geographicNeedsRegroup=true;refreshGroupingAction();captureGeographicState();render();}queueQuickSave();});
+$('write-timepoints')?.addEventListener('change',queueQuickSave);

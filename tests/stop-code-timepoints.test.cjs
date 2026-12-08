@@ -1,0 +1,25 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const fields={'app-language':{value:'fr'},'blank-timepoints':{checked:true},'zero-second-timepoints':{checked:false},'write-timepoints':{checked:false}};
+const ctx=vm.createContext({window:{},document:{getElementById:id=>fields[id]||null}});
+vm.runInContext(fs.readFileSync('app.js','utf8').split('const decisionList=')[0],ctx);
+const rows=[{stop_id:'zenbus:long:241',stop_code:'241'},{stop_id:'zenbus:long:239',stop_code:'239'},{stop_id:'P',location_type:'1'}];
+const original=JSON.stringify(rows),plan=ctx.stopCodeIdPlan(rows),padding=ctx.stopIdPaddingPlan(rows,plan.remap,'4'),prefixed=ctx.stopIdPrefixPlan(rows,padding.remap,'S');
+assert.equal(prefixed.remap.get('zenbus:long:241'),'S0241');assert.equal(plan.remap.has('P'),false);assert.equal(JSON.stringify(rows),original);
+assert.throws(()=>ctx.stopCodeIdPlan([{stop_id:'x'}]),/manquant/);
+assert.throws(()=>ctx.stopCodeIdPlan([{stop_id:'x',stop_code:'1'},{stop_id:'y',stop_code:'1'}]),/dupliqué/);
+assert.throws(()=>ctx.stopCodeIdPlan([{stop_id:'x',stop_code:'P'},{stop_id:'P',location_type:'1'}]),/dupliqué/);
+const table={headers:['stop_id','timepoint','arrival_time','departure_time'],rows:[{stop_id:'x',timepoint:'',arrival_time:'25:10:00'},{stop_id:'y',timepoint:'0',arrival_time:'25:11:00'},{stop_id:'z',timepoint:'1',arrival_time:'25:12:30'}]};
+ctx.table=table;vm.runInContext('state.parsed.times=table;',ctx);
+assert.equal(ctx.selectedTimingRow(table.rows[0]),true);assert.equal(ctx.selectedTimingRow(table.rows[1]),false);
+assert.equal(ctx.preparedStopTimes().rows[0].timepoint,'');
+fields['zero-second-timepoints'].checked=true;
+assert.equal(ctx.selectedTimingRow(table.rows[1]),true);assert.equal(ctx.selectedTimingRow(table.rows[2]),false);
+fields['write-timepoints'].checked=true;assert.deepEqual(Array.from(ctx.preparedStopTimes().rows,r=>r.timepoint),['1','1','0']);
+assert.equal(table.rows[0].timepoint,'');
+fields['zero-second-timepoints'].checked=false;fields['write-timepoints'].checked=false;
+ctx.fixture={routes:{rows:[{route_id:'r'}]},trips:{rows:[{route_id:'r',trip_id:'t',service_id:'s'}]},times:{headers:table.headers,rows:[{stop_id:'x',trip_id:'t',timepoint:'',arrival_time:'08:00:00',stop_sequence:'1'}]}};
+vm.runInContext('state.parsed=fixture;',ctx);
+assert.equal(ctx.pamphletModelsFromPlaceMap(new Map([['x',{code:'PLACE'}]])).length,1);
+console.log('PASS stop-code IDs, padding/prefix, missing/duplicate codes, timing criteria, opt-in export, blank timing pamphlets and source preservation');
+
+const html=fs.readFileSync('index.html','utf8');for(const id of ['use-stop-code-ids','pad-stop-ids'])assert.doesNotMatch(html.match(new RegExp('<input id="'+id+'"[^>]*>'))[0],/\bchecked\b/);

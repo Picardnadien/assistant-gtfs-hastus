@@ -2,17 +2,17 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="application-version" content="16.0">
+  <meta name="application-version" content="16.1">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The GTFS Missing Link</title>
-  <link rel="stylesheet" href="styles.css?v=16.0-r6">
-  <link rel="stylesheet" href="clean-theme.css?v=16.0-r2">
-  <link rel="stylesheet" href="place-code-layout.css?v=16.0">
-  <link rel="stylesheet" href="service-import-plan.css?v=16.0">
-  <link rel="stylesheet" href="tutorial.css?v=16.0">
-  <link rel="stylesheet" href="assignment-diagnostics.css?v=16.0">
+  <link rel="stylesheet" href="styles.css?v=16.1-r6">
+  <link rel="stylesheet" href="clean-theme.css?v=16.1-r2">
+  <link rel="stylesheet" href="place-code-layout.css?v=16.1">
+  <link rel="stylesheet" href="service-import-plan.css?v=16.1">
+  <link rel="stylesheet" href="tutorial.css?v=16.1">
+  <link rel="stylesheet" href="assignment-diagnostics.css?v=16.1">
   <link rel="stylesheet" href="studio-shell.css?v=phase2">
-<link rel="stylesheet" href="sober-theme.css?v=16.0"></head>
+<link rel="stylesheet" href="sober-theme.css?v=16.1"></head>
 <body class="clean-theme">
   <aside id="local-file-warning" class="local-file-warning hidden" role="alert">
     <strong>Ouverture directe détectée : les cartes OpenStreetMap peuvent être refusées.</strong>
@@ -167,6 +167,7 @@
       <details id="stop-id-renumber-setting" class="stop-id-renumber-setting hidden" aria-labelledby="stop-management-title">
         <summary><strong id="stop-management-title">Gestion des stops</strong></summary>
         <div class="stop-management-heading"><small>Options appliquées aux exports ; les données sources restent intactes.</small></div>
+        <label class="stop-id-option"><input id="use-stop-code-ids" type="checkbox"><span data-fr="Remplacer les stop_id par les stop_code (puis appliquer les zéros et le préfixe)" data-en="Use stop_code as stop_id (then apply padding and prefix)">Remplacer les stop_id par les stop_code (puis appliquer les zéros et le préfixe)</span></label><small>Les stations parentes conservent leur identifiant de base. Les codes manquants ou dupliqués bloquent le remplacement. Les sources restent intactes.</small>
         <label class="stop-id-renumber-toggle"><input id="renumber-stop-ids" type="checkbox"><span><strong id="stop-id-renumber-title">Renuméroter les stop_id techniques</strong><small id="stop-id-renumber-detail">Option désactivée par défaut : tous les stop_id sont conservés. Si elle est activée, seuls les UUID et remix_UUID sont remplacés.</small></span></label>
         <label class="stop-id-renumber-start"><span>Premier numéro</span><input id="renumber-stop-id-start" type="number" min="1" max="999999" step="1" value="100001" inputmode="numeric"></label>
         <label class="stop-id-option"><input id="pad-stop-ids" type="checkbox"><span>Ajouter des zéros en tête aux Stop ID numériques</span></label>
@@ -174,6 +175,7 @@
         <small id="stop-id-padding-detail" data-no-translate></small>
         <label class="stop-id-option"><input id="prefix-stop-ids" type="checkbox"><span>Préfixer les Stop ID avec une lettre</span></label>
         <label class="stop-id-value"><span>Lettre du préfixe</span><input id="stop-id-prefix" type="text" maxlength="1" pattern="[A-Za-z]" placeholder="A" autocomplete="off" spellcheck="false" disabled></label>
+        <details id="stop-id-preview" hidden></details>
         <small class="stop-id-help">Le préfixe s’applique à tous les Stop ID, numériques ou alphanumériques, après la renumérotation et les zéros en tête. Exemple : 12 → 0012 → A0012. Les références entre fichiers suivent ces changements.</small>
       </details>
       <label id="allow-existing-reassignment-setting" class="smart-toggle hidden"><input id="allow-existing-reassignment" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span><span><strong>Autoriser les réaffectations manuelles</strong><small>Choisir une autre place HASTUS pour un stop, même hors du rayon de recherche. Les affectations actuelles restent conservées tant que vous ne les changez pas.</small></span></label>
@@ -204,7 +206,10 @@
         <div class="analysis-filter-row">
         <label id="diagnostic-endpoints-setting" class="check-label hidden"><input id="diagnostic-endpoints-only" type="checkbox">Places utilisées en début/fin de voyage uniquement</label>
         <label id="diagnostic-deadhead-setting" class="check-label hidden"><input id="diagnostic-deadhead-only" type="checkbox" disabled>Places avec un lien deadhead direct uniquement</label>
-        <label id="blank-setting" class="check-label"><input id="blank-timepoints" type="checkbox"><span>Considérer un <code>timepoint</code> vide comme point horaire</span></label>
+        <label title="Retient les passages dont l’arrivée ou le départ se termine par :00 secondes (ex. 08:15:00). Ignore la colonne timepoint et prend priorité sur l’option « timepoint vide ». Ne modifie le GTFS que si l’écriture de timepoint est cochée." class="check-label"><input id="zero-second-timepoints" type="checkbox" title="Retient les passages dont l’arrivée ou le départ se termine par :00 secondes (ex. 08:15:00). Ignore la colonne timepoint et prend priorité sur l’option « timepoint vide ». Ne modifie le GTFS que si l’écriture de timepoint est cochée."><span data-fr="Déduire les points horaires des heures à secondes :00" data-en="Identify timing points from times ending in :00 seconds">Déduire les points horaires des heures à secondes :00</span></label>
+        <label class="check-label"><input id="write-timepoints" type="checkbox"><span data-fr="Écrire les points horaires retenus dans le GTFS exporté (timepoint = 1 ou 0)" data-en="Write selected timing points to the exported GTFS (timepoint = 1 or 0)">Écrire les points horaires retenus dans le GTFS exporté (timepoint = 1 ou 0)</span></label>
+        <small>Le critère :00 remplace la lecture de timepoint pour l’analyse. Sans écriture cochée, la colonne source reste inchangée ; les horaires utilisent quand même les critères sélectionnés.</small>
+        <label title="Retient timepoint = 1 ainsi que les valeurs vides, quelles que soient les secondes. Exclut timepoint = 0. Sans effet si le critère :00 est activé. Ne modifie le GTFS que si l’écriture de timepoint est cochée." id="blank-setting" class="check-label"><input id="blank-timepoints" type="checkbox" title="Retient timepoint = 1 ainsi que les valeurs vides, quelles que soient les secondes. Exclut timepoint = 0. Sans effet si le critère :00 est activé. Ne modifie le GTFS que si l’écriture de timepoint est cochée."><span>Considérer un <code>timepoint</code> vide comme point horaire</span></label>
         </div>
         <label id="map-display-setting" class="select-label hidden"><span>Affichage des routes</span><select id="map-display"><option value="individual">Une carte par route</option><option value="combined" selected>Toutes les routes sur une carte</option><option value="both">Carte réseau et cartes séparées</option></select></label>
         <label id="map-labels-setting" class="select-label hidden"><span>Libellé général des points horaires</span><select id="map-label-mode"><option value="description">Description du stop</option><option value="stop_code" selected>stop_code</option><option value="stop_id">stop_id</option><option value="none">Aucun libellé</option></select></label>
@@ -264,32 +269,32 @@
     </section>
   </main>
   <footer>Prototype de préparation · aucune écriture directe dans HASTUS <span data-no-translate>· v14.4.1</span></footer>
-  <script src="report-package.js?v=16.0"></script>
-  <script src="report-payload.js?v=16.0"></script>
-  <script src="report-network.js?v=16.0-r3"></script>
-  <script src="report-timetable-export.js?v=16.0"></script>
-  <script src="report-network-document.js?v=16.0"></script>
-  <script src="report-editor.js?v=16.0-r2"></script>
-  <script src="app-translations.js?v=16.0-r2"></script>
-  <script src="app-shell.js?v=16.0"></script>
-  <script src="workspace-storage.js?v=16.0"></script>
-  <script src="map-tools.js?v=16.0-r3"></script>
-  <script src="hastus-corrections.js?v=16.0"></script>
-  <script src="report-existing.js?v=16.0"></script>
-  <script src="assignment-diagnostics.js?v=16.0-r1"></script>
-  <script src="scheduling-units.js?v=16.0"></script>
-  <script src="service-import-plan.js?v=16.0"></script>
-  <script src="working-timetable.js?v=16.0-r4"></script>
-  <script src="day-route-summary.js?v=16.0"></script>
+  <script src="report-package.js?v=16.1"></script>
+  <script src="report-payload.js?v=16.1"></script>
+  <script src="report-network.js?v=16.1-r3"></script>
+  <script src="report-timetable-export.js?v=16.1"></script>
+  <script src="report-network-document.js?v=16.1"></script>
+  <script src="report-editor.js?v=16.1-r2"></script>
+  <script src="app-translations.js?v=16.1-r2"></script>
+  <script src="app-shell.js?v=16.1"></script>
+  <script src="workspace-storage.js?v=16.1"></script>
+  <script src="map-tools.js?v=16.1-r3"></script>
+  <script src="hastus-corrections.js?v=16.1"></script>
+  <script src="report-existing.js?v=16.1"></script>
+  <script src="assignment-diagnostics.js?v=16.1-r1"></script>
+  <script src="scheduling-units.js?v=16.1"></script>
+  <script src="service-import-plan.js?v=16.1"></script>
+  <script src="working-timetable.js?v=16.1-r4"></script>
+  <script src="day-route-summary.js?v=16.1"></script>
   <script src="stop-description-check.js"></script>
-  <script src="network-explorer-data.js?v=16.0"></script>
-  <script src="trapeze-import.js?v=16.0"></script>
-  <script src="trapeze-ui.js?v=16.0"></script>
-  <script src="app.js?v=16.0-r7"></script>
-  <script src="network-explorer-bridge.js?v=16.0"></script>
+  <script src="network-explorer-data.js?v=16.1"></script>
+  <script src="trapeze-import.js?v=16.1"></script>
+  <script src="trapeze-ui.js?v=16.1"></script>
+  <script src="app.js?v=16.1-r7"></script>
+  <script src="network-explorer-bridge.js?v=16.1"></script>
   <dialog id="tutorial-dialog" aria-labelledby="tutorial-title" data-no-translate></dialog>
-  <script src="trapeze-workflow.js?v=16.0"></script>
-  <script src="tutorial.js?v=16.0"></script>
+  <script src="trapeze-workflow.js?v=16.1"></script>
+  <script src="tutorial.js?v=16.1"></script>
   <script src="studio-shell.js?v=phase2"></script>
   <script>initAppShell();initSchedulingUnits();initTutorial();</script>
 </body>
