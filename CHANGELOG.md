@@ -2,6 +2,8 @@
 
 ## v16.1 — 8 décembre 2026
 
+- Barre latérale : retrait du nom de projet sauvegardé ; mentions fixes de client remplacées par des formulations génériques.
+
 - Remplacement optionnel des stop_id par les stop_code, avec aperçu, zéros et préfixe. Références GTFS mises à jour ; codes manquants ou dupliqués détectés. Remplacement et zéros désactivés par défaut.
 - Points horaires : critère des secondes :00, prise en compte des timepoint vides et infobulles explicatives. Écriture de timepoint dans les exports facultative, désactivée par défaut.
 - Horaires et pamphlets alignés sur les critères de points horaires sélectionnés, même sans réécriture du GTFS.
@@ -15,7 +17,7 @@ Régénérez les rapports HTML pour bénéficier des corrections. La v16.0 est a
 
 - Espace de travail en tête du parcours ; retrait du panneau « projet de préparation ».
 - Outil Trapeze Deadhead replié par défaut : catalogue, garages modifiables, Time period et Deadhead links réunis. Filtre des liaisons entre extrémités de voyages GTFS et garages.
-- Codes de garages issus des imports ou du projet, sans correspondances OmniRide imposées. Codes HASTUS acceptant espaces, tirets et underscores.
+- Codes de garages issus des imports ou du projet, sans correspondances client imposées. Codes HASTUS acceptant espaces, tirets et underscores.
 - Validation groupée des périodes en un clic, explication facultative, motifs explicites et journal. Dépassements de 23:59 acceptés automatiquement lorsqu’ils constituent le seul écart.
 - Lat/long validation dans les conflits : aperçu des hypothèses sur carte, application aux coordonnées similaires sélectionnées, journal avant/après et annulation. Recalculer les regroupements pour actualiser les cartes.
 - Package de matrice HASTUS ZIP contenant les données TXT et le script deadhead.oir fourni. Le rapport Trapeze embarque désormais les sources GTFS chargées.

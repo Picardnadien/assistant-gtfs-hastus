@@ -14,7 +14,7 @@ function initStudioShell(){
   function metadata(){return studioProject(state.studioProject);}
   function render(){
     const p=metadata();
-    nav.innerHTML=`<small>THE GTFS MISSING LINK</small><h2>Transit Data<br>Preparation Studio</h2><p class="studio-project-name">${escapeHtml(p.name||text('Projet sans titre','Untitled project'))}</p><nav aria-label="${text('Parcours projet','Project workflow')}">${routes.map(([id,fr,en])=>`<button type="button" data-studio-route="${id}" aria-current="${current===id?'page':'false'}">${text(fr,en)}</button>`).join('')}</nav><p>${text('Navigation · première version','Navigation · first iteration')}</p><button type="button" data-studio-tools>${text('Tous les outils existants','All existing tools')}</button>`;
+    nav.innerHTML=`<small>THE GTFS MISSING LINK</small><h2>Transit Data<br>Preparation Studio</h2><nav aria-label="${text('Parcours projet','Project workflow')}">${routes.map(([id,fr,en])=>`<button type="button" data-studio-route="${id}" aria-current="${current===id?'page':'false'}">${text(fr,en)}</button>`).join('')}</nav><p>${text('Navigation · première version','Navigation · first iteration')}</p><button type="button" data-studio-tools>${text('Tous les outils existants','All existing tools')}</button>`;
   }
   function go(route){
     if(!routes.some(r=>r[0]===route))return;

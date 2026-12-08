@@ -16,7 +16,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   }
   await page.selectOption('#app-language','en');assert.equal(await nav.locator('[data-studio-route=sources]').textContent(),'Data Sources');
   await page.evaluate(()=>{state.studioProject={name:'Restored',booking:'B'};refreshStudioProject();});
-  assert.equal(await nav.locator('.studio-project-name').textContent(),'Restored');
+  assert.equal(await nav.locator('.studio-project-name').count(),0);
   await page.locator('.theme-switch .switch-track').click();
   fs.mkdirSync('tmp',{recursive:true});await page.screenshot({path:'tmp/studio-desktop.png'});
   await page.setViewportSize({width:390,height:844});await nav.locator('[data-studio-route=dashboard]').click();

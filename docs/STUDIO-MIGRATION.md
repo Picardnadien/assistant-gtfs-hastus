@@ -41,7 +41,7 @@ L’identité du projet comprend nom, réseau, booking et dates. Elle est ajout�
 ## Modules à développer ensuite
 
 3. Extraire progressivement des fonctions pures pour les correspondances et coordonnées ; ajouter règles explicites parent_station/location_type, corrections signées par empreinte des sources et migration des décisions.
-4. Comparaison deadhead, distances par période, alias AM/PM confirmés, précédentes versions et contrôle des mouvements nécessaires. Les alias OmniRide appartiennent à la configuration projet, jamais aux règles universelles.
+4. Comparaison deadhead, distances par période, alias AM/PM confirmés, précédentes versions et contrôle des mouvements nécessaires. Les alias propres à un client appartiennent à la configuration projet, jamais aux règles universelles.
 5. Validation voyages/calendriers et classification des activités spéciales ; un voyage à deux stops n’est pas invalide par principe.
 6. Registre unifié des issues, exports indépendants et manifest avec SHA-256, provenance, règles et décisions ; distinguer contenu déterministe et horodatage du paquet.
 7. Recette clavier, mobile, grands fichiers, rapports hors ligne et réouverture des anciennes sauvegardes.
