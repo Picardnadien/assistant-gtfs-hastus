@@ -479,6 +479,7 @@ async function loadCompleteGtfs(input){
     state.originalEntries=entries.map(entry=>({name:baseFileName(entry.name),text:entry.text}));state.workingStops=null;state.workingParentStations=0;state.workingTimetableModels=[];resetGeographicResults();refreshWorkingTimetableAccess();
     for(const key of Object.values(GTFS_FILE_KEYS)){delete state.parsed[key];delete state.files[key];}
     for(const entry of entries){const base=entry.name.split(/[\\/]/).pop().toLowerCase(),key=GTFS_FILE_KEYS[base];if(!key)continue;state.parsed[key]=parseCSV(entry.text);state.files[key]=base;}
+    if(typeof refreshStudioAgency==='function')refreshStudioAgency();
     const found=Object.entries(GTFS_FILE_KEYS).filter(([,key])=>state.parsed[key]);
     if(!state.parsed.stops||!state.parsed.times)throw new Error("Le GTFS doit contenir au minimum stops.txt et stop_times.txt.");
     state.associationManual=false;

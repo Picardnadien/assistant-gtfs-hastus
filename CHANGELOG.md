@@ -2,7 +2,7 @@
 
 ## v16.1 — 8 décembre 2026
 
-- Barre latérale : retrait du nom de projet sauvegardé ; mentions fixes de client remplacées par des formulations génériques.
+- Barre latérale : nom de l’agence issu de agency.txt, actualisé au chargement du GTFS et à la restauration du workspace ; aucun ancien nom de projet utilisé.
 
 - Remplacement optionnel des stop_id par les stop_code, avec aperçu, zéros et préfixe. Références GTFS mises à jour ; codes manquants ou dupliqués détectés. Remplacement et zéros désactivés par défaut.
 - Points horaires : critère des secondes :00, prise en compte des timepoint vides et infobulles explicatives. Écriture de timepoint dans les exports facultative, désactivée par défaut.
