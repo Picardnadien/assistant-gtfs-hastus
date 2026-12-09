@@ -1,6 +1,8 @@
 # Notes de version
 
-## v16.1 — 8 décembre 2026
+## v16.1 — mise à jour du 9 décembre 2026
+
+- Nouveau client : résolution des stop codes en double lors du remplacement des stop_id. Affichage des coordonnées et voyages concernés, identifiants modifiables à confirmer avant les zéros et le préfixe, choix conservés dans le workspace et annulables. Codes sources préservés ; aucune fusion ni suppression automatique.
 
 - Barre latérale : nom de l’agence issu de agency.txt, actualisé au chargement du GTFS et à la restauration du workspace ; aucun ancien nom de projet utilisé.
 

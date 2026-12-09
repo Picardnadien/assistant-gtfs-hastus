@@ -23,3 +23,15 @@ assert.equal(ctx.pamphletModelsFromPlaceMap(new Map([['x',{code:'PLACE'}]])).len
 console.log('PASS stop-code IDs, padding/prefix, missing/duplicate codes, timing criteria, opt-in export, blank timing pamphlets and source preservation');
 
 const html=fs.readFileSync('index.html','utf8');for(const id of ['use-stop-code-ids','pad-stop-ids'])assert.doesNotMatch(html.match(new RegExp('<input id="'+id+'"[^>]*>'))[0],/\bchecked\b/);
+const duplicates=[{stop_id:'a',stop_code:'5047'},{stop_id:'b',stop_code:'5047'}];
+assert.equal(ctx.stopCodeConflictRows(duplicates).length,2);
+const resolved=ctx.stopCodeIdPlan(duplicates,{a:'5047',b:'15047'});
+assert.equal(ctx.stopIdPaddingPlan(duplicates,resolved.remap,'6').remap.get('b'),'015047');
+assert.throws(()=>ctx.stopCodeIdPlan(duplicates,{a:'5047',b:'5047'}),/dupliqué/);
+assert.throws(()=>ctx.stopCodeIdPlan(duplicates,{a:'5047',b:''}),/manquant/);
+ctx.duplicates=duplicates;vm.runInContext("state.mode='geographic';state.geographicClientType='new';state.stopCodeResolution={signature:stopCodeSignature(duplicates),values:{b:'15047'}}",ctx);
+assert.equal(ctx.activeStopCodeOverrides(duplicates).b,'15047');
+assert.equal(Object.keys(ctx.activeStopCodeOverrides([...duplicates,{stop_id:'c',stop_code:'3'}])).length,0);
+vm.runInContext("state.geographicClientType='existing'",ctx);
+assert.equal(Object.keys(ctx.activeStopCodeOverrides(duplicates)).length,0);
+console.log('PASS duplicate resolution, unique padded IDs, missing/collision checks, source signature and new-client scope');
